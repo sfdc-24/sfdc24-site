@@ -13,7 +13,7 @@
       "stage": "staging",
       "status": "pending",
       "observed_at": "2026-09-27T16:44:49Z",
-      "source": "https://github.com/sfdc-24/conference/pull/28",
+      "source": "unlinked",
       "periods": [
         {
           "stage": "dev",
@@ -88,7 +88,7 @@
       "stage": "staging",
       "status": "pending",
       "observed_at": "2026-09-27T14:27:00Z",
-      "source": "https://github.com/sfdc-24/conference/pull/27",
+      "source": "unlinked",
       "periods": []
     },
     {
@@ -102,7 +102,7 @@
       "stage": "backlog",
       "status": "pending",
       "observed_at": "2026-09-27T12:43:38Z",
-      "source": "https://github.com/sfdc-24/conference/tree/main/docs/okf",
+      "source": "unlinked",
       "periods": []
     },
     {
@@ -116,7 +116,7 @@
       "stage": "test",
       "status": "pending",
       "observed_at": "2026-09-27T12:42:23Z",
-      "source": "https://github.com/sfdc-24/conference/tree/main/docs/okf",
+      "source": "unlinked",
       "periods": []
     },
     {
@@ -442,7 +442,7 @@
       "stage": "production",
       "status": "verified",
       "observed_at": "2026-09-29T03:52:42Z",
-      "source": "https://github.com/sfdc-24/conference/pull/73",
+      "source": "unlinked",
       "periods": [
         {
           "stage": "production",
@@ -484,7 +484,7 @@
       "stage": "production",
       "status": "verified",
       "observed_at": "2026-09-30T00:13:33Z",
-      "source": "https://github.com/sfdc-24/conference/pull/95",
+      "source": "unlinked",
       "periods": [
         {
           "stage": "production",
@@ -559,7 +559,7 @@
       "stage": "production",
       "status": "verified",
       "observed_at": "2026-09-30T10:40:26Z",
-      "source": "https://github.com/sfdc-24/conference/pull/115",
+      "source": "unlinked",
       "periods": [
         {
           "stage": "dev",
