@@ -31,12 +31,12 @@ class PublicDataLinks(unittest.TestCase):
                 hits.append(str(path.relative_to(ROOT)))
         self.assertEqual([], hits)
 
-    def test_delivery_generator_keeps_conference_number_without_a_url(self):
+    def test_delivery_generator_keeps_public_links_and_drops_private_urls(self):
         delivery = load("ops_delivery")
-        self.assertEqual("conference #123", delivery.publish_source("https://github.com/sfdc-24/conference/pull/123"))
-        self.assertEqual("conference #123", delivery.publish_source("https://github.com/sfdc-24/conference/pull/123/files"))
-        self.assertEqual("conference #196", delivery.publish_source("https://github.com/sfdc-24/conference/issues/196"))
-        self.assertEqual("conference", delivery.publish_source("https://github.com/sfdc-24/conference/tree/main/docs/okf"))
+        self.assertEqual("unlinked", delivery.publish_source("https://github.com/sfdc-24/conference/pull/123"))
+        self.assertEqual("unlinked", delivery.publish_source("https://github.com/sfdc-24/conference/pull/123/files"))
+        self.assertEqual("unlinked", delivery.publish_source("https://github.com/sfdc-24/conference/issues/196"))
+        self.assertEqual("unlinked", delivery.publish_source("https://github.com/sfdc-24/conference/tree/main/docs/okf"))
         self.assertEqual("conference #123", delivery.publish_source("conference #123"))
         kept = "https://github.com/sfdc-24/sfdc24-site/pull/241"
         self.assertEqual(kept, delivery.publish_source(kept))
@@ -63,7 +63,7 @@ class PublicDataLinks(unittest.TestCase):
         }
         now = datetime(2026, 9, 28, tzinfo=timezone.utc)
         once = delivery.project(raw, now=now)
-        self.assertEqual("conference #28", once["items"][0]["source"])
+        self.assertEqual("unlinked", once["items"][0]["source"])
         self.assertEqual(kept, once["items"][1]["source"])
         self.assertNotIn(LINK, delivery.dumps(once))
         export = {"schema_version": 1, "items": [{
@@ -71,9 +71,8 @@ class PublicDataLinks(unittest.TestCase):
             "head_sha": "a" * 40, "state": "merged", "observed_at": "2026-09-27T16:00:00Z",
             "required_checks": [], "checks": [],
         }]}
-        twice = delivery.project(once, export, now=now)
-        self.assertEqual("conference #28", twice["items"][0]["source"])
-        self.assertNotIn(LINK, delivery.dumps(twice))
+        with self.assertRaises(delivery.InvalidEvidence):
+            delivery.project(once, export, now=now)
         self.assertNotIn("docs/okf", delivery.dumps(once))
 
     def test_board_generator_keeps_conference_number_without_a_url(self):
@@ -88,7 +87,7 @@ class PublicDataLinks(unittest.TestCase):
         self.assertEqual({
             "repo": "conference",
             "conclusion": "success",
-            "name": "conference #123",
+            "name": "conference",
             "ts": "2026-09-26T06:10:00Z",
         }, row)
         self.assertNotIn("url", row)
@@ -115,7 +114,7 @@ class PublicDataLinks(unittest.TestCase):
         self.assertNotIn(LINK, json.dumps(clean))
         self.assertNotIn("private workflow title", json.dumps(clean))
         kept = [item for item in clean["ci"] if item["repo"] == "conference"]
-        self.assertEqual(["conference #42"], [item["name"] for item in kept])
+        self.assertEqual(["conference"], [item["name"] for item in kept])
         self.assertTrue(all("url" not in item for item in kept))
 
 

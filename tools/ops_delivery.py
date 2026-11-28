@@ -27,9 +27,10 @@ import os
 import re
 import sys
 import tempfile
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import unquote, unquote_plus, urlsplit
+from urllib.parse import quote, unquote, unquote_plus
 
 STAGES = {'backlog', 'dev', 'staging', 'test', 'production'}
 STATUSES = {'recorded', 'blocked', 'pending', 'verified'}
@@ -67,26 +68,16 @@ def public_text(value, limit):
             'invalid public text field')
     require(not SECRET.search(value) and not any(ord(c) < 32 for c in value),
             'unsafe public text field')
-    return value
+    cleaned = _scrub_text(value).strip()
+    require(bool(cleaned) and len(cleaned) <= limit, 'invalid public text field')
+    return cleaned
 
 
-def public_source(value):
-    require(isinstance(value, str), 'invalid public source')
-    try:
-        url = urlsplit(value)
-        allowed = (url.scheme == 'https' and url.port in (None, 443)
-                   and not url.username and not url.password
-                   and not any(c.isspace() or ord(c) < 32 for c in value) and '\\' not in value
-                   and not any(unquote(segment) in {'.', '..'} for segment in url.path.split('/'))
-                   and ((url.hostname == 'github.com' and url.path.startswith('/sfdc-24/'))
-                        or (url.hostname == 'www.sfdc24.com' and url.path.startswith('/'))))
-    except ValueError:
-        allowed = False
-    require(allowed, 'unapproved public source')
-    # Inspect the original and decoded spellings, including form-style query
-    # spaces. Never publish a decoded value or include it in a diagnostic.
-    # Bounded repeated decoding also catches nested escapes without allowing
-    # an arbitrarily nested input to consume unbounded validation work.
+def _reject_encoded_secrets(value):
+    """Refuse a source that hides a credential in percent-encoding or a plus.
+
+    The diagnostic never includes the value. The loop is bounded.
+    """
     decoded = value
     for _ in range(8):
         require(not SECRET.search(decoded), 'unapproved public source')
@@ -95,168 +86,196 @@ def public_source(value):
         except UnicodeError:
             raise InvalidEvidence('invalid public source encoding') from None
         if next_value == decoded:
-            return value
+            return
         decoded = next_value
     raise InvalidEvidence('public source encoding exceeds limit')
 
 
+def public_source(value):
+    """Canonical allowlisted URL, or an error. Nothing else is a public source."""
+    require(isinstance(value, str), 'invalid public source')
+    _reject_encoded_secrets(value)
+    link = allowed_public_link(value)
+    require(bool(link), 'unapproved public source')
+    return link
+
+
 _CONF_LABEL = re.compile(r'conference(?: #([1-9][0-9]*))?\Z')
-# Candidate links in free text, including a port and userinfo. The private
-# repository is decided by parsing each candidate.
-_LINKISH = re.compile(r'(?:https?:)?//[^\s<>"\']+', re.I)
-_GITHUB_COM = re.compile(r'github\.com', re.I)
-_PERCENT_BYTE = re.compile(r'%([0-9A-Fa-f]{2})')
+_LINKISH = re.compile(
+    r'(?<![A-Za-z0-9])(?:(?:https?|javascript|data|vbscript):|//)[^\s<>"\']*', re.I)
+_SCHEME = re.compile(r'^([A-Za-z][A-Za-z0-9+.-]*):(.*)$', re.DOTALL)
+_BAD_PERCENT = re.compile(r'%(?![0-9A-Fa-f]{2})')
+_URL_LIKE = re.compile(r'^(?:[A-Za-z][A-Za-z0-9+.-]*:)?//|^[A-Za-z][A-Za-z0-9+.-]*:')
+_ALLOWED_REPOS = {'sfdc24-site': 'sfdc24-site', 'blackboard': 'Blackboard'}
+_TRAIL = '.,);:]'
 
 
-def _github_host(parsed):
-    """Lowercased host with trailing dots and one leading www. removed."""
-    host = (parsed.hostname or '').lower()
-    while host.endswith('.'):
-        host = host[:-1]
+def _percent_decode(text):
+    """UTF-8 percent-decode, repeating while the text changes. None if it fails.
+
+    One extra pass turns ``%252e`` and ``%252f`` into the characters the path
+    comparison has to see. A dangling ``%`` or illegal UTF-8 fails closed.
+    """
+    for _ in range(8):
+        if _BAD_PERCENT.search(text):
+            return None
+        try:
+            decoded = unquote(text, errors='strict')
+        except UnicodeError:
+            return None
+        if decoded == text:
+            return text
+        text = decoded
+    return None
+
+
+def _idna_host(host):
+    """Unicode host after IDNA mapping, lowercased. None when the name is not a host."""
+    if not host or any(unicodedata.category(char) in {'Cf', 'Cc'} for char in host):
+        return None
+    if any(char in host for char in '/\\@ \t#?:'):
+        return None
+    try:
+        decoded = host.encode('idna').decode('idna')
+    except UnicodeError:
+        return None
+    return decoded.lower()
+
+
+def _encode_segment(segment):
+    return quote(segment, safe='-._~')
+
+
+def allowed_public_link(value):
+    """Canonical https URL for an allowlisted repository, or None.
+
+    Kept only when, after this canonicalization, the scheme is https, the host
+    is exactly ``github.com``, and the first two path segments are
+    ``sfdc-24/sfdc24-site`` or ``sfdc-24/blackboard`` (the Blackboard
+    repository, compared case-insensitively):
+
+    percent-decode the host and the path, IDNA-decode the host, lowercase the
+    host, drop the port and userinfo, strip one leading ``www.``, resolve
+    ``.`` and ``..``, collapse repeated slashes, lowercase the first two path
+    segments, and strip one trailing ``.git``. Anything that does not parse
+    is not allowed. The returned spelling has no userinfo, port, query, or
+    fragment.
+    """
+    if not isinstance(value, str):
+        return None
+    text = value.strip().replace('\\', '/')
+    if not text or any(ord(char) < 32 for char in text):
+        return None
+    match = _SCHEME.match(text)
+    if not match:
+        return None
+    scheme, rest = match.group(1).lower(), match.group(2)
+    if not rest.startswith('//'):
+        return None
+    rest = rest[2:]
+    for separator in ('?', '#'):
+        cut = rest.find(separator)
+        if cut != -1:
+            rest = rest[:cut]
+    slash = rest.find('/')
+    authority, path = (rest, '') if slash == -1 else (rest[:slash], rest[slash:])
+    if '@' in authority:
+        authority = authority.rsplit('@', 1)[1]
+    if not authority or authority.startswith('['):
+        return None
+    if ':' in authority:
+        host, port = authority.rsplit(':', 1)
+        if port and not port.isdigit():
+            return None
+    else:
+        host = authority
+    host = _percent_decode(host)
+    if not host:
+        return None
+    host = _idna_host(host)
+    if not host:
+        return None
     if host.startswith('www.'):
         host = host[4:]
-    return host
-
-
-def _percent_decode_path(path):
-    """Decode ``%HH`` bytes, then again while the text still changes.
-
-    One extra pass turns double-encoding (``%252e``, ``%252f``) into the
-    character the path comparison has to see. The loop is bounded.
-    """
-    text = path
-    for _ in range(8):
-        decoded = _PERCENT_BYTE.sub(lambda match: chr(int(match.group(1), 16)), text)
-        if decoded == text:
-            break
-        text = decoded
-    return text.replace('\\', '/')
-
-
-def _normalize_repo_segments(path):
-    """Path segments compared with ``sfdc-24/conference``.
-
-    Percent-decode first (so ``%2f`` and ``%2F`` become separators), resolve
-    ``.`` and ``..``, then drop the empty segments left by repeated slashes.
-    """
+    if scheme != 'https' or host != 'github.com':
+        return None
+    path = _percent_decode(path)
+    if path is None:
+        return None
     resolved = []
-    for segment in _percent_decode_path(path).split('/'):
-        if segment == '.':
+    for segment in path.replace('\\', '/').split('/'):
+        if segment in {'', '.'}:
             continue
         if segment == '..':
             if resolved:
                 resolved.pop()
             continue
         resolved.append(segment)
-    return [segment for segment in resolved if segment]
-
-
-def private_conference_reference(value):
-    """Classify one value against the private ``sfdc-24/conference`` repository.
-
-    ``('private', segments)`` when the URL is http or https, the host is
-    ``github.com``, and the first two path segments are that repository.
-    The port and userinfo are dropped, the host is lowercased, one leading
-    ``www.`` is removed, and a trailing ``.git`` is removed from the
-    repository name. The path is percent-decoded (including a second pass for
-    double-encoding), dot segments are removed, and repeated slashes collapse
-    before those two segments are compared. A query, fragment, or deeper path
-    does not change the answer. ``('unsafe', None)`` when the value looks like
-    a github.com URL but cannot be parsed confidently. ``None`` when it is not
-    that repository. Other repositories stay visible.
-    """
-    if not isinstance(value, str):
+    if len(resolved) < 2:
         return None
-    text = value.strip()
-    if not text:
-        return None
-    mentions_github = _GITHUB_COM.search(text) is not None
-    if any(ord(char) < 32 for char in text):
-        return ('unsafe', None) if mentions_github else None
-    # Browsers treat a backslash as a slash. Classify the URL they would open.
-    normalized = text.replace('\\', '/')
-    try:
-        parsed = urlsplit(normalized)
-        host = _github_host(parsed)
-        parsed.port  # an unparsable port is not a confident github.com URL
-    except ValueError:
-        return ('unsafe', None) if mentions_github else None
-    if host != 'github.com':
-        return None
-    if parsed.scheme not in {'http', 'https'}:
-        return ('unsafe', None)
-    segments = _normalize_repo_segments(parsed.path)
-    if len(segments) < 2:
-        return None
-    owner = segments[0].lower()
-    repo = segments[1].lower()
+    owner = resolved[0].lower()
+    repo = resolved[1].lower()
     if repo.endswith('.git'):
         repo = repo[:-4]
-    if owner != 'sfdc-24' or repo != 'conference':
+    canon = _ALLOWED_REPOS.get(repo)
+    if owner != 'sfdc-24' or not canon:
         return None
-    rest = [segment.lower() for segment in segments[2:]]
-    return ('private', [owner, repo, *rest])
+    link = 'https://github.com/sfdc-24/' + canon
+    for segment in resolved[2:]:
+        link += '/' + _encode_segment(segment)
+    return link
 
 
-def conference_public_label(value):
-    """Title-free label for a private conference item, or None when value is not one.
+def _scrub_text(value):
+    """Drop every URL that is not an allowlisted link. Keep the words around it."""
+    def repl(match):
+        found = match.group(0)
+        core = found.rstrip(_TRAIL)
+        trail = found[len(core):]
+        link = allowed_public_link(core) if core else None
+        if link:
+            return link + trail
+        return ''.join(char for char in trail if char not in '()[]')
 
-    A pull, issue, or Actions run keeps its number (`conference #123`). Any other
-    conference URL keeps the repository name only, so a private path is not published.
-    Port, userinfo, ``.git``, a trailing slash, a query, a fragment, letter case,
-    ``www.github.com``, and ``http`` are the same private repository. An
-    unparseable or ambiguous github.com URL is the plain word ``conference``.
-    """
-    if not isinstance(value, str):
-        return None
-    text = value.strip()
-    if _CONF_LABEL.fullmatch(text):
-        return text
-    found = private_conference_reference(text)
-    if not found:
-        return None
-    kind, segments = found
-    if kind != 'private':
-        return 'conference'
-    number = None
-    if (len(segments) >= 4 and segments[2].lower() in {'pull', 'issues'}
-            and re.fullmatch(r'[1-9][0-9]*', segments[3])):
-        number = segments[3]
-    elif (len(segments) >= 5 and segments[2].lower() == 'actions' and segments[3].lower() == 'runs'
-          and re.fullmatch(r'[1-9][0-9]*', segments[4])):
-        number = segments[4]
-    return 'conference #' + number if number else 'conference'
+    text = _LINKISH.sub(repl, value)
+    text = re.sub(r'[ \t]{2,}', ' ', text)
+    return re.sub(r' +([.,);:])', r'\1', text)
 
 
 def publish_source(value):
-    """Reference stored in a public snapshot.
+    """Link field stored in a public snapshot.
 
-    Private conference items keep a number and a title-free label, never a URL.
-    Public repository and site links keep their URL spelling.
+    An allowlisted repository is the canonical https URL. A conference label
+    that is already plain text stays plain text. Any other URL is not a link:
+    surrounding words remain, and a field that is only a disallowed URL becomes
+    the plain word ``unlinked``.
     """
-    if isinstance(value, str) and _CONF_LABEL.fullmatch(value):
-        return value
-    checked = public_source(value)
-    label = conference_public_label(checked)
-    return label if label else checked
+    require(isinstance(value, str), 'invalid public source')
+    text = value.strip()
+    require(bool(text) and not any(ord(char) < 32 for char in text), 'invalid public source')
+    if _CONF_LABEL.fullmatch(text):
+        return text
+    _reject_encoded_secrets(text)
+    link = allowed_public_link(text)
+    if link:
+        return link
+    if _URL_LIKE.match(text) or _LINKISH.search(text):
+        plain = _scrub_text(text).strip()
+        if plain and not _URL_LIKE.match(plain) and not _LINKISH.search(plain) and len(plain) <= 400:
+            return plain
+        return 'unlinked'
+    require(len(text) <= 400, 'invalid public source')
+    return text
 
 
-def scrub_conference_links(value):
-    """Replace every private conference link. Labels and public URLs stay."""
+def scrub_unlisted_urls(value):
+    """Remove disallowed URLs from every string. Allowlisted links stay canonical."""
     if isinstance(value, str):
-        def repl(match):
-            found = match.group(0)
-            core = found.rstrip('.,);:]')
-            label = conference_public_label(core)
-            if not label:
-                return found
-            return label + found[len(core):]
-
-        return _LINKISH.sub(repl, value)
+        return _scrub_text(value)
     if isinstance(value, list):
-        return [scrub_conference_links(item) for item in value]
+        return [scrub_unlisted_urls(item) for item in value]
     if isinstance(value, dict):
-        return {key: scrub_conference_links(item) for key, item in value.items()}
+        return {key: scrub_unlisted_urls(item) for key, item in value.items()}
     return value
 
 
@@ -307,7 +326,7 @@ def validate(raw, now=None):
     require(isinstance(rows, list) and len(rows) <= 100, 'invalid snapshot items')
     items = [clean_item(row, stamp) for row in rows]
     require(len({row['id'] for row in items}) == len(items), 'duplicate item ID')
-    return scrub_conference_links(
+    return scrub_unlisted_urls(
         {'schema_version': 1, 'observed_at': raw['observed_at'], 'items': items})
 
 

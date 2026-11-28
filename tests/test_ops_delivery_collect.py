@@ -96,12 +96,11 @@ class CollectorTests(unittest.TestCase):
         prior = {"schema_version": 1, "observed_at": "2026-09-27T17:00:00Z", "items": [{
             "id": "voice", "project": "Conference", "title": "Voice", "owner": "Claude",
             "assignment": "Implementation", "stage": "test", "status": "blocked", "observed_at": "2026-09-27T17:00:00Z",
-            "source": self.url, "evidence": "Independent review blocked", "next": "Repair finding", "periods": []}]}
-        exported = collect.collect(prior, self.policy, self.read)
+            "source": "https://github.com/sfdc-24/sfdc24-site/pull/28",
+            "evidence": "Independent review blocked", "next": "Repair finding", "periods": []}]}
+        exported = collect.collect(prior, {'sfdc-24/sfdc24-site': self.policy['sfdc-24/conference']}, self.read)
         result = project(prior, exported)
-        expected = copy.deepcopy(prior)
-        expected['items'][0]['source'] = 'conference #28'
-        self.assertEqual(result, expected)
+        self.assertEqual(result, prior)
         self.assertNotIn('github.com/sfdc-24/conference', str(result))
 
     def test_all_filter_retains_duplicate_same_head_failed_check(self):

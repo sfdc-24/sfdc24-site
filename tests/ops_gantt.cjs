@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const gantt = require('../assets/ops-gantt.js');
-const vectors = JSON.parse(fs.readFileSync(path.join(__dirname, 'conference-url-vectors.json'), 'utf8'));
+const vectors = JSON.parse(fs.readFileSync(path.join(__dirname, 'public-link-vectors.json'), 'utf8'));
 const NOW = Date.parse('2026-09-27T12:00:00Z');
 const clone = value => JSON.parse(JSON.stringify(value));
 
@@ -18,7 +18,7 @@ function fixture() {
         {stage:'test',kind:'planned',start:'2026-09-28T10:00:00Z',end:'2026-09-28T11:00:00Z'}]},
     {id:'parked',title:'Parked integration',project:'Integration',owner:'Unassigned',assignment:'Unassigned',
       stage:'backlog',status:'pending',next:'Assign an owner and date',evidence:'No dated evidence',
-      observed_at:'2026-09-27T11:00:00Z',source:'https://www.sfdc24.com/ops/',periods:[]}
+      observed_at:'2026-09-27T11:00:00Z',source:'https://github.com/sfdc-24/Blackboard/pull/294',periods:[]}
   ]};
 }
 
@@ -103,9 +103,16 @@ test('links reject executable, deceptive, credentialed and nonstandard origins',
     'https://github.com/sfdc-24/conference/tree/main/docs/okf']) {
     assert.equal(gantt.safeLink(url), null, url);
     const raw=fixture(); raw.items[0].source=url;
-    assert.throws(()=>gantt.validate(raw,NOW), undefined, url);
+    raw.items[0].evidence='Notes at ' + url + ' today';
+    const snap=gantt.validate(raw,NOW);
+    assert.equal(snap.items[0].source, 'unlinked', url);
+    assert.equal(snap.items[0].evidence, 'Notes at today', url);
+    const rows=gantt.renderRows([snap.items[0]], NOW);
+    assert.equal(rows.includes('<a '), false, url);
+    assert.equal(rows.toLowerCase().includes('github.com'), false, url);
   }
   assert.equal(gantt.safeLink('https://github.com/sfdc-24/sfdc24-site/pull/200'), fixture().items[0].source);
+  assert.equal(gantt.safeLink('https://github.com/sfdc-24/Blackboard/pull/294'), fixture().items[1].source);
 });
 
 test('a private conference item keeps its number and is not a link', () => {
@@ -121,100 +128,43 @@ test('a private conference item keeps its number and is not a link', () => {
   assert.equal(rows.includes('href="conference #123"'), false);
   const blocked = fixture();
   blocked.items[0].source = 'https://github.com/sfdc-24/conference/pull/123';
+  blocked.items[0].evidence = 'Notes at https://github.com/sfdc-24/conference/pull/123 today';
   assert.equal(gantt.safeLink(blocked.items[0].source), null);
-  assert.throws(() => gantt.validate(blocked, NOW));
+  const plain = gantt.validate(blocked, NOW);
+  assert.equal(plain.items[0].source, 'unlinked');
+  assert.equal(plain.items[0].evidence, 'Notes at today');
 });
 
-test('private conference repository variants are not rendered as links', () => {
-  const blocked = [
-    'https://github.com/sfdc-24/conference',
-    'https://github.com/sfdc-24/conference.git',
-    'https://github.com/sfdc-24/conference/',
-    'https://github.com/sfdc-24/conference/pull/12',
-    'https://github.com/sfdc-24/conference/blob/main/x',
-    'https://github.com/sfdc-24/conference?tab=x',
-    'https://github.com/sfdc-24/conference#fragment',
-    'https://GitHub.com/SFDC-24/Conference',
-    'http://github.com/sfdc-24/conference',
-    'https://www.github.com/sfdc-24/conference',
-    'http://www.github.com/sfdc-24/conference',
-    'https://WWW.GitHub.com/SFDC-24/Conference.GIT',
-    'https://github.com/sfdc-24/conference.git/pull/12',
-    'https://github.com/sfdc-24/%63onference',
-    'https://github.com/sfdc-24/conference%2Egit',
-    'https://github.com:443/sfdc-24/conference/pull/123',
-    'https://user@github.com/sfdc-24/conference/pull/123',
-    'https://user:pass@github.com/sfdc-24/conference/pull/123',
-    'https://user:pass@www.GitHub.com:443/SFDC-24/Conference.git/pull/12?q=1#f',
-    'https://github.com./sfdc-24/conference/pull/7',
-    'https://github.com/sfdc-24/sfdc24-site/../conference/pull/12',
-    'https://github.com:abc/sfdc-24/conference/pull/5',
-    'https://github.com\\sfdc-24\\conference\\pull\\8',
-  ];
-  const snap = gantt.validate(fixture(), NOW);
-  for (const url of blocked) {
+test('unlisted urls are removed from evidence and are not links', () => {
+  for (const url of vectors.drop) {
     assert.equal(gantt.safeLink(url), null, url);
     const raw = fixture();
     raw.items[0].source = url;
-    assert.throws(() => gantt.validate(raw, NOW), undefined, url);
-    const rows = gantt.renderRows([Object.assign({}, snap.items[0], {source: url})], NOW);
+    raw.items[0].evidence = 'Notes at ' + url + ' today';
+    const snap = gantt.validate(raw, NOW);
+    assert.equal(snap.items[0].source, 'unlinked', url);
+    assert.equal(snap.items[0].evidence, 'Notes at today', url);
+    const rows = gantt.renderRows([snap.items[0]], NOW);
     assert.equal(rows.includes('<a '), false, url);
     assert.equal(rows.toLowerCase().includes('github.com'), false, url);
     assert.equal(rows.toLowerCase().includes('sfdc-24/conference'), false, url);
+    assert.equal(rows.includes(url), false, url);
   }
-  assert.equal(
-    gantt.safeLink('https://github.com:443/sfdc-24/sfdc24-site/pull/9'),
-    'https://github.com/sfdc-24/sfdc24-site/pull/9');
-  assert.equal(
-    gantt.safeLink('https://github.com/sfdc-24/conference/../sfdc24-site/pull/9'),
-    'https://github.com/sfdc-24/sfdc24-site/pull/9');
-  for (const url of [
-    'https://github.com/sfdc-24/sfdc24-site/pull/200',
-    'https://github.com/sfdc-24/conference-other',
-    'https://github.com/sfdc-24/conference-other.git',
-  ]) {
-    assert.equal(gantt.safeLink(url), url, url);
-    const raw = fixture();
-    raw.items[0].source = url;
-    const ok = gantt.validate(raw, NOW);
-    assert.equal(ok.items[0].source, url);
-    const rows = gantt.renderRows(ok.items, NOW);
-    assert.match(rows, new RegExp('href="' + url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
-  }
-  for (const url of ['not a url', 'https://', '//github.com/sfdc-24/conference']) {
-    assert.equal(gantt.safeLink(url), null, url);
-    const raw = fixture();
-    raw.items[0].source = url;
-    assert.throws(() => gantt.validate(raw, NOW), undefined, url);
-  }
-});
-
-test('shared path vectors are not links and agree on the plain label', () => {
-  const snap = gantt.validate(fixture(), NOW);
-  for (const row of vectors.private) {
-    assert.equal(gantt.conferencePublicLabel(row.url), row.label, row.url);
-    assert.equal(gantt.safeLink(row.url), null, row.url);
-    const raw = fixture();
-    raw.items[0].source = row.url;
-    assert.throws(() => gantt.validate(raw, NOW), undefined, row.url);
-    const rendered = gantt.renderRows([Object.assign({}, snap.items[0], {source: row.url})], NOW);
-    assert.equal(rendered.includes('<a '), false, row.url);
-    assert.equal(rendered.toLowerCase().includes('github.com'), false, row.url);
-    assert.equal(rendered.toLowerCase().includes('sfdc-24/conference'), false, row.url);
-  }
-  for (const url of vectors.unsafe) {
-    assert.equal(gantt.conferencePublicLabel(url), 'conference', url);
-    assert.equal(gantt.safeLink(url), null, url);
-  }
-  for (const row of vectors.kept) {
-    assert.equal(gantt.conferencePublicLabel(row.url), null, row.url);
+  for (const row of vectors.keep) {
     assert.equal(gantt.safeLink(row.url), row.link, row.url);
     const raw = fixture();
-    raw.items[0].source = row.link;
+    raw.items[0].source = row.url;
+    raw.items[0].evidence = 'See ' + row.url + ' today';
     const ok = gantt.validate(raw, NOW);
-    const rendered = gantt.renderRows(ok.items, NOW);
+    assert.equal(ok.items[0].source, row.link, row.url);
+    assert.equal(ok.items[0].evidence, 'See ' + row.link + ' today', row.url);
+    const rendered = gantt.renderRows([ok.items[0]], NOW);
     assert.match(rendered, new RegExp('href="' + row.link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
   }
+  const plain = fixture();
+  plain.items[0].source = 'not a url';
+  assert.equal(gantt.validate(plain, NOW).items[0].source, 'not a url');
+  assert.equal(gantt.safeLink('not a url'), null);
 });
 
 test('every free-text field is escaped at the HTML boundary', () => {
