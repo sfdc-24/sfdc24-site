@@ -44,64 +44,64 @@
     }
   ],
   "bake_every_min": 5,
-  "baked_at": "2026-11-28T19:06:14Z",
+  "baked_at": "2026-11-28T19:15:39Z",
   "branches": [],
   "ci": [
     {
       "conclusion": "unknown",
+      "name": "board-ops-snap",
+      "repo": "sfdc24-site",
+      "ts": "2026-11-28T19:15:36Z",
+      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46180222202"
+    },
+    {
+      "conclusion": "success",
       "name": "homepage-recovery-test",
       "repo": "sfdc24-site",
-      "ts": "2026-11-28T19:06:11Z",
+      "ts": "2026-11-28T19:06:28Z",
       "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46179384669"
     },
     {
-      "conclusion": "unknown",
+      "conclusion": "success",
       "name": "nonhome-ask",
       "repo": "sfdc24-site",
-      "ts": "2026-11-28T19:06:11Z",
+      "ts": "2026-11-28T19:06:36Z",
       "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46179384641"
     },
     {
-      "conclusion": "unknown",
+      "conclusion": "success",
       "name": "process-page-test",
       "repo": "sfdc24-site",
-      "ts": "2026-11-28T19:06:12Z",
+      "ts": "2026-11-28T19:06:17Z",
       "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46179384635"
     },
     {
-      "conclusion": "unknown",
+      "conclusion": "success",
       "name": "xray-page-test",
       "repo": "sfdc24-site",
-      "ts": "2026-11-28T19:06:08Z",
+      "ts": "2026-11-28T19:06:23Z",
       "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46179384628"
     },
     {
-      "conclusion": "unknown",
+      "conclusion": "success",
       "name": "prototype-publisher-test",
       "repo": "sfdc24-site",
-      "ts": "2026-11-28T19:06:11Z",
+      "ts": "2026-11-28T19:06:17Z",
       "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46179384614"
     },
     {
-      "conclusion": "unknown",
+      "conclusion": "success",
       "name": "stt-stream",
       "repo": "sfdc24-site",
-      "ts": "2026-11-28T19:06:08Z",
+      "ts": "2026-11-28T19:07:32Z",
       "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46179384578"
     },
     {
-      "conclusion": "unknown",
+      "conclusion": "success",
       "name": "ops-agent-roster-test",
       "repo": "sfdc24-site",
-      "ts": "2026-11-28T19:06:08Z",
+      "ts": "2026-11-28T19:06:20Z",
       "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46179384576"
-    },
-    {
-      "conclusion": "unknown",
-      "name": "board-ops-test",
-      "repo": "sfdc24-site",
-      "ts": "2026-11-28T19:06:11Z",
-      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46179384563"
     }
   ],
   "edges": [],
