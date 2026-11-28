@@ -27,9 +27,10 @@ import os
 import re
 import sys
 import tempfile
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import unquote, unquote_plus, urlsplit
+from urllib.parse import quote, unquote, unquote_plus
 
 STAGES = {'backlog', 'dev', 'staging', 'test', 'production'}
 STATUSES = {'recorded', 'blocked', 'pending', 'verified'}
@@ -67,26 +68,16 @@ def public_text(value, limit):
             'invalid public text field')
     require(not SECRET.search(value) and not any(ord(c) < 32 for c in value),
             'unsafe public text field')
-    return value
+    cleaned = _scrub_text(value).strip()
+    require(bool(cleaned) and len(cleaned) <= limit, 'invalid public text field')
+    return cleaned
 
 
-def public_source(value):
-    require(isinstance(value, str), 'invalid public source')
-    try:
-        url = urlsplit(value)
-        allowed = (url.scheme == 'https' and url.port in (None, 443)
-                   and not url.username and not url.password
-                   and not any(c.isspace() or ord(c) < 32 for c in value) and '\\' not in value
-                   and not any(unquote(segment) in {'.', '..'} for segment in url.path.split('/'))
-                   and ((url.hostname == 'github.com' and url.path.startswith('/sfdc-24/'))
-                        or (url.hostname == 'www.sfdc24.com' and url.path.startswith('/'))))
-    except ValueError:
-        allowed = False
-    require(allowed, 'unapproved public source')
-    # Inspect the original and decoded spellings, including form-style query
-    # spaces. Never publish a decoded value or include it in a diagnostic.
-    # Bounded repeated decoding also catches nested escapes without allowing
-    # an arbitrarily nested input to consume unbounded validation work.
+def _reject_encoded_secrets(value):
+    """Refuse a source that hides a credential in percent-encoding or a plus.
+
+    The diagnostic never includes the value. The loop is bounded.
+    """
     decoded = value
     for _ in range(8):
         require(not SECRET.search(decoded), 'unapproved public source')
@@ -95,9 +86,210 @@ def public_source(value):
         except UnicodeError:
             raise InvalidEvidence('invalid public source encoding') from None
         if next_value == decoded:
-            return value
+            return
         decoded = next_value
     raise InvalidEvidence('public source encoding exceeds limit')
+
+
+def public_source(value):
+    """Canonical allowlisted URL, or an error. Nothing else is a public source."""
+    require(isinstance(value, str), 'invalid public source')
+    _reject_encoded_secrets(value)
+    link = allowed_public_link(value)
+    require(bool(link), 'unapproved public source')
+    return link
+
+
+_CONF_LABEL = re.compile(r'conference(?: #([1-9][0-9]*))?\Z')
+_LINKISH = re.compile(
+    r'(?<![A-Za-z0-9])(?:(?:https?|javascript|data|vbscript):|//)[^\s<>"\']*', re.I)
+_SCHEME = re.compile(r'^([A-Za-z][A-Za-z0-9+.-]*):(.*)$', re.DOTALL)
+_BAD_PERCENT = re.compile(r'%(?![0-9A-Fa-f]{2})')
+_URL_LIKE = re.compile(r'^(?:[A-Za-z][A-Za-z0-9+.-]*:)?//|^[A-Za-z][A-Za-z0-9+.-]*:')
+_ALLOWED_REPOS = {'sfdc24-site': 'sfdc24-site', 'blackboard': 'Blackboard'}
+_TRAIL = '.,);:]'
+
+
+def _percent_decode(text):
+    """UTF-8 percent-decode, repeating while the text changes. None if it fails.
+
+    One extra pass turns ``%252e`` and ``%252f`` into the characters the path
+    comparison has to see. A dangling ``%`` or illegal UTF-8 fails closed.
+    """
+    for _ in range(8):
+        if _BAD_PERCENT.search(text):
+            return None
+        try:
+            decoded = unquote(text, errors='strict')
+        except UnicodeError:
+            return None
+        if decoded == text:
+            return text
+        text = decoded
+    return None
+
+
+def _idna_host(host):
+    """Unicode host after IDNA mapping, lowercased. None when the name is not a host."""
+    if not host or any(unicodedata.category(char) in {'Cf', 'Cc'} for char in host):
+        return None
+    if any(char in host for char in '/\\@ \t#?:'):
+        return None
+    try:
+        decoded = host.encode('idna').decode('idna')
+    except UnicodeError:
+        return None
+    return decoded.lower()
+
+
+def _encode_segment(segment):
+    return quote(segment, safe='-._~')
+
+
+def allowed_public_link(value):
+    """Canonical https URL for an allowlisted repository, or None.
+
+    Kept only when, after this canonicalization, the scheme is https, the host
+    is exactly ``github.com``, and the first two path segments are
+    ``sfdc-24/sfdc24-site`` or ``sfdc-24/blackboard`` (the Blackboard
+    repository, compared case-insensitively):
+
+    percent-decode the host and the path, IDNA-decode the host, lowercase the
+    host, drop the port and userinfo, strip one leading ``www.``, resolve
+    ``.`` and ``..``, collapse repeated slashes, lowercase the first two path
+    segments, and strip one trailing ``.git``. Anything that does not parse
+    is not allowed. The returned spelling has no userinfo, port, query, or
+    fragment.
+    """
+    if not isinstance(value, str):
+        return None
+    text = value.strip().replace('\\', '/')
+    if not text or any(ord(char) < 32 for char in text):
+        return None
+    match = _SCHEME.match(text)
+    if not match:
+        return None
+    scheme, rest = match.group(1).lower(), match.group(2)
+    if not rest.startswith('//'):
+        return None
+    rest = rest[2:]
+    for separator in ('?', '#'):
+        cut = rest.find(separator)
+        if cut != -1:
+            rest = rest[:cut]
+    slash = rest.find('/')
+    authority, path = (rest, '') if slash == -1 else (rest[:slash], rest[slash:])
+    if '@' in authority:
+        authority = authority.rsplit('@', 1)[1]
+    if not authority or authority.startswith('['):
+        return None
+    if ':' in authority:
+        host, port = authority.rsplit(':', 1)
+        if port and not port.isdigit():
+            return None
+    else:
+        host = authority
+    host = _percent_decode(host)
+    if not host:
+        return None
+    host = _idna_host(host)
+    if not host:
+        return None
+    if host.startswith('www.'):
+        host = host[4:]
+    if scheme != 'https' or host != 'github.com':
+        return None
+    path = _percent_decode(path)
+    if path is None:
+        return None
+    resolved = []
+    for segment in path.replace('\\', '/').split('/'):
+        if segment in {'', '.'}:
+            continue
+        if segment == '..':
+            if resolved:
+                resolved.pop()
+            continue
+        resolved.append(segment)
+    if len(resolved) < 2:
+        return None
+    owner = resolved[0].lower()
+    repo = resolved[1].lower()
+    if repo.endswith('.git'):
+        repo = repo[:-4]
+    canon = _ALLOWED_REPOS.get(repo)
+    if owner != 'sfdc-24' or not canon:
+        return None
+    link = 'https://github.com/sfdc-24/' + canon
+    for segment in resolved[2:]:
+        link += '/' + _encode_segment(segment)
+    return link
+
+
+def _scrub_text(value):
+    """Drop every URL that is not an allowlisted link. Keep the words around it."""
+    def repl(match):
+        found = match.group(0)
+        core = found.rstrip(_TRAIL)
+        trail = found[len(core):]
+        link = allowed_public_link(core) if core else None
+        if link:
+            return link + trail
+        return ''.join(char for char in trail if char not in '()[]')
+
+    text = _LINKISH.sub(repl, value)
+    text = re.sub(r'[ \t]{2,}', ' ', text)
+    return re.sub(r' +([.,);:])', r'\1', text)
+
+
+def publish_source(value):
+    """Link field stored in a public snapshot.
+
+    An allowlisted repository is the canonical https URL. A conference label
+    that is already plain text stays plain text. Any other URL is not a link:
+    surrounding words remain, and a field that is only a disallowed URL becomes
+    the plain word ``unlinked``.
+    """
+    require(isinstance(value, str), 'invalid public source')
+    text = value.strip()
+    require(bool(text) and not any(ord(char) < 32 for char in text), 'invalid public source')
+    if _CONF_LABEL.fullmatch(text):
+        return text
+    _reject_encoded_secrets(text)
+    link = allowed_public_link(text)
+    if link:
+        return link
+    if _URL_LIKE.match(text) or _LINKISH.search(text):
+        plain = _scrub_text(text).strip()
+        if plain and not _URL_LIKE.match(plain) and not _LINKISH.search(plain) and len(plain) <= 400:
+            return plain
+        return 'unlinked'
+    require(len(text) <= 400, 'invalid public source')
+    return text
+
+
+def scrub_unlisted_urls(value):
+    """Remove disallowed URLs from every string. Allowlisted links stay canonical."""
+    if isinstance(value, str):
+        return _scrub_text(value)
+    if isinstance(value, list):
+        return [scrub_unlisted_urls(item) for item in value]
+    if isinstance(value, dict):
+        return {key: scrub_unlisted_urls(item) for key, item in value.items()}
+    return value
+
+
+def pull_identity(value):
+    """(repo, number) for a pull URL or a conference label. None when unbound."""
+    if not isinstance(value, str):
+        return None
+    match = re.fullmatch(r'https://github\.com/sfdc-24/([A-Za-z0-9_.-]+)/pull/([1-9][0-9]*)', value)
+    if match:
+        return match.group(1), match.group(2)
+    match = re.fullmatch(r'conference #([1-9][0-9]*)', value)
+    if match:
+        return 'conference', match.group(1)
+    return None
 
 
 def clean_item(raw, ceiling):
@@ -109,7 +301,7 @@ def clean_item(raw, ceiling):
     stamp = instant(raw.get('observed_at'))
     require(stamp <= ceiling, 'item observed after snapshot')
     item.update(stage=raw['stage'], status=raw['status'], observed_at=raw['observed_at'],
-                source=public_source(raw.get('source')))
+                source=publish_source(raw.get('source')))
     periods = raw.get('periods')
     require(isinstance(periods, list) and len(periods) <= 20, 'invalid delivery periods')
     item['periods'] = []
@@ -134,7 +326,8 @@ def validate(raw, now=None):
     require(isinstance(rows, list) and len(rows) <= 100, 'invalid snapshot items')
     items = [clean_item(row, stamp) for row in rows]
     require(len({row['id'] for row in items}) == len(items), 'duplicate item ID')
-    return {'schema_version': 1, 'observed_at': raw['observed_at'], 'items': items}
+    return scrub_unlisted_urls(
+        {'schema_version': 1, 'observed_at': raw['observed_at'], 'items': items})
 
 
 def export_rows(raw):
@@ -157,9 +350,11 @@ def github_item(previous, raw, ceiling):
     source = public_source(raw.get('source'))
     require(bool(re.fullmatch(r'https://github\.com/sfdc-24/[A-Za-z0-9_.-]+/pull/[1-9][0-9]*', source)),
             'GitHub source must name a public pull request')
-    # Bind an existing PR row to its PR; curated branch links may become PR links.
-    if re.search(r'/pull/[0-9]+$', previous['source']):
-        require(source == previous['source'], 'GitHub pull request binding changed')
+    # Bind an existing PR row to its PR. A conference label binds the same number.
+    # Curated non-PR links may become PR links.
+    previous_pull = pull_identity(previous.get('source'))
+    if previous_pull:
+        require(pull_identity(source) == previous_pull, 'GitHub pull request binding changed')
     head = raw.get('head_sha')
     require(isinstance(head, str) and bool(SHA.fullmatch(head)), 'invalid GitHub head SHA')
     require(isinstance(raw.get('state'), str) and raw['state'] in {'open', 'merged', 'closed'}, 'invalid GitHub PR state')
@@ -224,7 +419,7 @@ def github_item(previous, raw, ceiling):
         stage, status, detail = 'dev', 'pending', 'No checks for this head; deployment unverified.'
         next_action = 'Finish the exact-head checks before independent review and deployment.'
     item = copy.deepcopy(previous)
-    item.update(source=source, stage=stage, status=status, next=next_action,
+    item.update(source=publish_source(source), stage=stage, status=status, next=next_action,
                 evidence='PR at ' + head + '. ' + detail,
                 observed_at=stamp.strftime('%Y-%m-%dT%H:%M:%SZ'))
     if older_head_change:
@@ -251,7 +446,7 @@ def project(previous, github_export=None, okf_export=None, now=None):
         previous_row = rows.get(raw['id'])
         stamp = instant(raw.get('observed_at'))
         require(stamp <= ceiling, 'future OKF evidence')
-        public_source(raw.get('source'))
+        publish_source(raw.get('source'))
         public_text(raw.get('evidence'), 400)
         if previous_row:
             require(stamp >= instant(previous_row['observed_at']), 'backdated OKF evidence')

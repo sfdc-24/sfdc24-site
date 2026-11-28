@@ -32,22 +32,126 @@
     }
   }
   const text = (v, n) => typeof v === 'string' && v.length > 0 && v.length <= n;
+  function sourceLabel(v) {
+    return typeof v === 'string' && /^conference(?: #[1-9][0-9]*)?$/.test(v) ? v : null;
+  }
+  // Same allowlist as tools/ops_delivery.py allowed_public_link.
+  function percentDecode(text) {
+    let value = String(text);
+    for (let pass = 0; pass < 8; pass++) {
+      if (/%(?![0-9A-Fa-f]{2})/.test(value)) return null;
+      let decoded;
+      try { decoded = decodeURIComponent(value); }
+      catch (err) { return null; }
+      if (decoded === value) return value;
+      value = decoded;
+    }
+    return null;
+  }
+  function idnaHost(host) {
+    if (!host) return null;
+    if (/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/.test(host)) return null;
+    if (/[\/\\@\s#?:]/.test(host)) return null;
+    try {
+      const url = new URL('https://' + host);
+      if (url.username || url.password || url.port || url.pathname !== '/' || url.search || url.hash) return null;
+      return url.hostname;
+    } catch (err) { return null; }
+  }
+  function encodeSegment(segment) {
+    return encodeURIComponent(segment).replace(/[!'()*]/g, ch => '%' + ch.charCodeAt(0).toString(16).toUpperCase());
+  }
+  function allowedPublicLink(value) {
+    if (typeof value !== 'string') return null;
+    const text = value.trim().replace(/\\/g, '/');
+    if (!text || /[\u0000-\u001f]/.test(text)) return null;
+    const schemeMatch = /^([A-Za-z][A-Za-z0-9+.-]*):(.*)$/.exec(text);
+    if (!schemeMatch) return null;
+    const scheme = schemeMatch[1].toLowerCase();
+    let rest = schemeMatch[2];
+    if (rest.slice(0, 2) !== '//') return null;
+    rest = rest.slice(2);
+    const cut = rest.search(/[?#]/);
+    if (cut !== -1) rest = rest.slice(0, cut);
+    const slash = rest.indexOf('/');
+    let authority = slash === -1 ? rest : rest.slice(0, slash);
+    let path = slash === -1 ? '' : rest.slice(slash);
+    const at = authority.lastIndexOf('@');
+    if (at !== -1) authority = authority.slice(at + 1);
+    if (!authority || authority.charAt(0) === '[') return null;
+    let host = authority;
+    const colon = authority.lastIndexOf(':');
+    if (colon !== -1) {
+      host = authority.slice(0, colon);
+      const port = authority.slice(colon + 1);
+      if (port && !/^[0-9]+$/.test(port)) return null;
+    }
+    host = percentDecode(host);
+    if (!host) return null;
+    host = idnaHost(host);
+    if (!host) return null;
+    if (host.slice(0, 4) === 'www.') host = host.slice(4);
+    if (scheme !== 'https' || host !== 'github.com') return null;
+    path = percentDecode(path);
+    if (path == null) return null;
+    const resolved = [];
+    path.replace(/\\/g, '/').split('/').forEach(segment => {
+      if (segment === '' || segment === '.') return;
+      if (segment === '..') {
+        if (resolved.length) resolved.pop();
+        return;
+      }
+      resolved.push(segment);
+    });
+    if (resolved.length < 2) return null;
+    const owner = resolved[0].toLowerCase();
+    let repo = resolved[1].toLowerCase();
+    if (repo.slice(-4) === '.git') repo = repo.slice(0, -4);
+    const canon = repo === 'sfdc24-site' ? 'sfdc24-site' : (repo === 'blackboard' ? 'Blackboard' : null);
+    if (owner !== 'sfdc-24' || !canon) return null;
+    let link = 'https://github.com/sfdc-24/' + canon;
+    for (let i = 2; i < resolved.length; i++) link += '/' + encodeSegment(resolved[i]);
+    return link;
+  }
+  function scrubText(value) {
+    const text = String(value == null ? '' : value).replace(/(?<![A-Za-z0-9])(?:(?:https?|javascript|data|vbscript):|\/\/)[^\s<>"']*/gi, found => {
+      let end = found.length;
+      while (end > 0 && '.,);:]'.indexOf(found.charAt(end - 1)) !== -1) end--;
+      const link = allowedPublicLink(found.slice(0, end));
+      const trail = found.slice(end);
+      return link ? link + trail : trail.replace(/[()[\]]/g, '');
+    });
+    return text.replace(/[ \t]{2,}/g, ' ').replace(/ +([.,);:])/g, '$1');
+  }
   function safeLink(v) {
-    try { const u = new URL(v); return u.protocol === 'https:' && !u.port && !u.username && !u.password &&
-      ((u.hostname === 'github.com' && u.pathname.startsWith('/sfdc-24/')) ||
-       (u.hostname === 'www.sfdc24.com' && u.pathname.startsWith('/'))) ? u.href : null; }
-    catch (_) { return null; }
+    return allowedPublicLink(v);
+  }
+  function conferencePublicLabel(value) {
+    return sourceLabel(typeof value === 'string' ? value.trim() : value);
+  }
+  function publishedSource(value) {
+    if (typeof value !== 'string') return 'unlinked';
+    const text = value.trim();
+    if (sourceLabel(text)) return text;
+    const link = safeLink(text);
+    if (link) return link;
+    const plain = scrubText(text).trim();
+    if (plain && !/(?:https?:)?\/\//i.test(plain) && !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(plain) &&
+        plain.length <= 400 && !/[\u0000-\u001f]/.test(plain)) return plain;
+    return 'unlinked';
   }
   function validate(raw, now) {
     const stamp = raw && date(raw.observed_at);
     if (!raw || raw.schema_version !== 1 || stamp === null || stamp > now + 60000 ||
         !Array.isArray(raw.items) || raw.items.length > 100) throw Error('Invalid delivery snapshot');
     const ids = new Set();
+    const limits = {title:180, project:80, owner:100, assignment:120, next:400, evidence:400};
     const items = raw.items.map(x => {
-      if (!x || !text(x.id, 80) || ids.has(x.id) || !text(x.title, 180) || !text(x.project, 80) ||
-          !text(x.owner, 100) || !text(x.assignment, 120) || !text(x.next, 400) ||
-          !text(x.evidence, 400) || !STAGES.includes(x.stage) || !['recorded','blocked','pending','verified'].includes(x.status) ||
-          date(x.observed_at) === null || date(x.observed_at) > stamp || !safeLink(x.source) ||
+      const fields = {};
+      if (x) Object.keys(limits).forEach(key => { fields[key] = scrubText(x[key]).trim(); });
+      if (!x || !text(x.id, 80) || ids.has(x.id) || Object.keys(limits).some(key => !text(fields[key], limits[key])) ||
+          !STAGES.includes(x.stage) || !['recorded','blocked','pending','verified'].includes(x.status) ||
+          date(x.observed_at) === null || date(x.observed_at) > stamp ||
           !Array.isArray(x.periods) || x.periods.length > 20) throw Error('Invalid delivery item');
       ids.add(x.id);
       const periods = x.periods.map(p => {
@@ -57,8 +161,9 @@
         return {stage:p.stage, kind:p.kind, start:p.start, end:p.end};
       });
       // Whitelist fields: no raw payloads, tokens or invented merge/deploy flags.
-      return {id:x.id,title:x.title,project:x.project,owner:x.owner,assignment:x.assignment,stage:x.stage,
-        status:x.status,next:x.next,evidence:x.evidence,observed_at:x.observed_at,source:safeLink(x.source),periods};
+      return {id:x.id,title:fields.title,project:fields.project,owner:fields.owner,assignment:fields.assignment,stage:x.stage,
+        status:x.status,next:fields.next,evidence:fields.evidence,observed_at:x.observed_at,
+        source:publishedSource(x.source),periods};
     });
     return {schema_version:1, observed_at:raw.observed_at, items};
   }
@@ -85,7 +190,12 @@
     return '<div class="og-table-wrap" tabindex="0" role="region" aria-label="Delivery work details"><table><caption>Owners, evidence and next action</caption><thead><tr><th scope="col">Work / owner</th><th scope="col">Stage / status</th><th scope="col">Timeline evidence</th><th scope="col">Next action</th></tr></thead><tbody>' + items.map(x => {
       const old = now - date(x.observed_at) >= STALE_MS;
       const periods = x.periods.map(p => esc(p.kind === 'planned' ? 'Planned' : 'Recorded') + ' ' + esc(LABELS[STAGES.indexOf(p.stage)]) + ': ' + esc(stamp(p.start)) + ' → ' + esc(stamp(p.end))).join('<br>');
-      return '<tr><td><a href="'+esc(x.source)+'" target="_blank" rel="noopener noreferrer">'+esc(shown(x.title))+'</a><small>'+esc(x.project)+' · '+esc(ownerShown(x.owner))+'</small><small>'+esc(shown(x.assignment))+'</small></td><td><span class="og-badge">'+esc(LABELS[STAGES.indexOf(x.stage)])+'</span><small>'+esc(shown(x.status))+(old ? ' · stale observation' : '')+'</small></td><td>'+(periods || 'Dates not scheduled / not evidenced')+'<small>'+esc(shown(x.evidence))+'</small><small>Observed '+esc(stamp(x.observed_at))+'</small></td><td>'+esc(shown(x.next))+'</td></tr>';
+      const title = esc(shown(x.title));
+      const link = safeLink(x.source);
+      const head = link ? '<a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'+title+'</a>' : title;
+      const privateLabel = sourceLabel(x.source);
+      const labelHtml = privateLabel ? '<small>'+esc(privateLabel)+'</small>' : '';
+      return '<tr><td>'+head+labelHtml+'<small>'+esc(x.project)+' · '+esc(ownerShown(x.owner))+'</small><small>'+esc(shown(x.assignment))+'</small></td><td><span class="og-badge">'+esc(LABELS[STAGES.indexOf(x.stage)])+'</span><small>'+esc(shown(x.status))+(old ? ' · stale observation' : '')+'</small></td><td>'+(periods || 'Dates not scheduled / not evidenced')+'<small>'+esc(shown(x.evidence))+'</small><small>Observed '+esc(stamp(x.observed_at))+'</small></td><td>'+esc(shown(x.next))+'</td></tr>';
     }).join('') + '</tbody></table></div>';
   }
   function chartConfig(items) {
@@ -174,5 +284,5 @@
     win.addEventListener('pagehide',(event={})=>{if(event.persisted)return;win.clearInterval(ageTimer);win.clearInterval(refreshTimer);if(chart)chart.destroy();});
     win.addEventListener('pageshow',event=>{if(event.persisted){clock();refresh();}});
   }
-  return {STAGES,STALE_MS,SNAPSHOT_URL,esc,ownerShown,safeLink,validate,select,freshness,accept,fail,renderRows,chartConfig,mount};
+  return {STAGES,STALE_MS,SNAPSHOT_URL,esc,ownerShown,safeLink,scrubText,publishedSource,conferencePublicLabel,sourceLabel,validate,select,freshness,accept,fail,renderRows,chartConfig,mount};
 });

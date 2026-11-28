@@ -1,18 +1,18 @@
 import copy
+import json
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1] / 'tools'))
 from ops_delivery_bake import bake, seed_overrides
-from ops_delivery import InvalidEvidence
 
 
 def fixture():
     return {'schema_version': 1, 'observed_at': '2026-09-27T12:00:00Z', 'items': [{
         'id': 'task', 'title': 'Test build', 'project': 'Conference', 'owner': 'Claude',
         'assignment': 'Implementation', 'stage': 'dev', 'status': 'pending',
-        'observed_at': '2026-09-27T12:00:00Z', 'source': 'https://github.com/sfdc-24/conference/pull/28',
+        'observed_at': '2026-09-27T12:00:00Z', 'source': 'conference',
         'evidence': 'Source only', 'next': 'Finish tests', 'periods': []}]}
 
 
@@ -39,10 +39,13 @@ class BakeTests(unittest.TestCase):
         seed['items'].append(added)
         self.assertEqual(len(bake(previous, seed, {}, set())['items']), 2)
 
-    def test_invalid_seed_rejected_before_network(self):
-        seed = fixture(); seed['items'][0]['source'] = 'javascript:alert(1)'
-        with self.assertRaises(InvalidEvidence):
-            bake(fixture(), seed, {}, None, lambda _: self.fail('network before validation'))
+    def test_disallowed_source_stays_unlinked_and_is_not_fetched(self):
+        seed = fixture()
+        seed['observed_at'] = seed['items'][0]['observed_at'] = '2026-09-27T13:00:00Z'
+        seed['items'][0]['source'] = 'javascript:alert(1)'
+        result = bake(fixture(), seed, {}, None, lambda _: self.fail('network before validation'))
+        self.assertEqual('unlinked', result['items'][0]['source'])
+        self.assertNotIn('javascript', json.dumps(result))
 
     def test_a_failed_bake_logs_its_cause_and_never_a_token(self):
         import contextlib

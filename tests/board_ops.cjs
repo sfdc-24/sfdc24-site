@@ -262,6 +262,45 @@ test("markup escapes a label that somehow passed the allowlist", () => {
   assert.match(view.pipeline, /&lt;img/);
 });
 
+test("only allowlisted repository links survive in the url field and env note", () => {
+  const vectors = JSON.parse(fs.readFileSync(path.join(__dirname, "public-link-vectors.json"), "utf8"));
+  const gantt = require("../assets/ops-gantt.js");
+  for (const url of vectors.drop) {
+    const raw = JSON.parse(JSON.stringify(sample));
+    raw.ci = [{
+      repo: "sfdc24-site", conclusion: "success", name: "homepage-browser-tests",
+      url, ts: "2026-09-26T06:10:00Z",
+    }];
+    raw.envs[0].note = "See " + url + " today";
+    const snap = ops.sanitize(raw);
+    const blob = JSON.stringify(snap);
+    assert.equal(blob.toLowerCase().includes("sfdc-24/conference"), false, url);
+    assert.equal(blob.toLowerCase().includes("github.com"), false, url);
+    assert.equal(blob.includes(url), false, url);
+    assert.equal(snap.envs[0].note, "See today", url);
+    assert.equal(snap.ci[0].url, undefined, url);
+    assert.equal(snap.ci[0].repo, "sfdc24-site", url);
+    const view = ops.paint(snap, Date.parse(snap.baked_at));
+    const html = Object.values(view).join("\n").toLowerCase();
+    assert.equal(html.includes("sfdc-24/conference"), false, url);
+    assert.equal(html.includes("github.com"), false, url);
+    assert.equal(html.includes("<a "), false, url);
+  }
+  for (const row of vectors.keep) {
+    const raw = JSON.parse(JSON.stringify(sample));
+    raw.ci = [{
+      repo: row.link.includes("/Blackboard/") ? "Blackboard" : "sfdc24-site",
+      conclusion: "success", name: "homepage-browser-tests",
+      url: row.url, ts: "2026-09-26T06:10:00Z",
+    }];
+    raw.envs[0].note = "See " + row.url + " today";
+    const snap = ops.sanitize(raw);
+    assert.equal(snap.ci[0].url, row.link, row.url);
+    const want = gantt.scrubText("See " + row.url + " today").trim();
+    if (want.length <= 80) assert.equal(snap.envs[0].note, want, row.url);
+  }
+});
+
 test("the page only names the two static snap URLs", () => {
   assert.deepEqual(ops.urls(), [
     "/data/board-ops-snap.json",

@@ -25,13 +25,13 @@ def previous():
         {'id': 'work', 'title': 'Repair voice', 'project': 'Conference', 'owner': 'Claude',
          'assignment': 'Implementation', 'stage': 'dev', 'status': 'pending',
          'next': 'Review the current head', 'evidence': 'Curated source observation.',
-         'observed_at': '2025-01-01T10:00:00Z', 'source': 'https://github.com/sfdc-24/conference/pull/28',
+         'observed_at': '2025-01-01T10:00:00Z', 'source': 'https://github.com/sfdc-24/sfdc24-site/pull/28',
          'periods': [{'stage': 'dev', 'kind': 'actual', 'start': '2025-01-01T09:00:00Z',
                       'end': '2025-01-01T10:00:00Z'}]},
         {'id': 'undated', 'title': 'Plan follow-up', 'project': 'Platform', 'owner': 'Codex',
          'assignment': 'Planning', 'stage': 'backlog', 'status': 'pending',
          'next': 'Agree a scope', 'evidence': 'No dated implementation evidence.',
-         'observed_at': '2025-01-01T09:00:00Z', 'source': 'https://www.sfdc24.com/ops/', 'periods': []}]}
+         'observed_at': '2025-01-01T09:00:00Z', 'source': 'https://github.com/sfdc-24/Blackboard/pull/294', 'periods': []}]}
 
 
 def check(name='test', head=HEAD, status='completed', conclusion='success', at='2025-01-01T11:00:00Z'):
@@ -137,8 +137,8 @@ class Projection(unittest.TestCase):
                 with self.assertRaises(delivery.InvalidEvidence) as caught:
                     delivery.project(raw, now=NOW)
                 self.assertNotIn('synthetic', str(caught.exception))
-        safe = 'https://github.com/sfdc-24/conference/tree/main/docs/Design%20notes.md'
-        self.assertEqual(safe, delivery.public_source(safe), 'Safe encoding retains its original URL spelling')
+        safe = 'https://github.com/sfdc-24/sfdc24-site/tree/main/docs/Design%20notes.md'
+        self.assertEqual(safe, delivery.public_source(safe), 'An allowlisted encoding keeps its canonical URL')
 
     def test_merge_is_staging_pending_and_never_creates_production_interval(self):
         source = github()
@@ -216,9 +216,6 @@ class Projection(unittest.TestCase):
                        lambda x: x.update(observed_at='2025-02-30T00:00:00Z'),
                        lambda x: x.update(observed_at='2030-01-01T00:00:00Z'),
                        lambda x: x['items'][0].update(stage=[]),
-                       lambda x: x['items'][0].update(source='javascript:alert(1)'),
-                       lambda x: x['items'][0].update(source='https://github.com:444/sfdc-24/x'),
-                       lambda x: x['items'][0].update(source='https://github.com/sfdc-24/%2e%2e/other'),
                        lambda x: x['items'][0]['periods'][0].update(end='2025-01-01T12:00:00Z'),
                        lambda x: x['items'].append(copy.deepcopy(x['items'][0]))]:
             raw = previous()
@@ -233,6 +230,56 @@ class Projection(unittest.TestCase):
         checked = subprocess.run(['node', '-e', script], cwd=ROOT, input=delivery.dumps(result), text=True,
                                  capture_output=True, timeout=10)
         self.assertEqual(0, checked.returncode, checked.stderr)
+
+    def test_allowlist_drops_unlisted_urls_and_keeps_two_repositories(self):
+        vectors = json.loads((ROOT / 'tests' / 'public-link-vectors.json').read_text(encoding='utf-8'))
+        script = (
+            "const g=require('./assets/ops-gantt.js');"
+            "const v=JSON.parse(require('fs').readFileSync('./tests/public-link-vectors.json','utf8'));"
+            "const urls=v.drop.concat(v.keep.map(row=>row.url));"
+            "process.stdout.write(JSON.stringify({link:urls.map(url=>g.safeLink(url)),"
+            "scrub:urls.map(url=>g.scrubText('See '+url+' today')),"
+            "field:urls.map(url=>g.publishedSource(url))}));"
+        )
+        checked = subprocess.run(['node', '-e', script], cwd=ROOT, text=True, capture_output=True, timeout=10)
+        self.assertEqual(0, checked.returncode, checked.stderr)
+        agreed = json.loads(checked.stdout)
+        urls = vectors['drop'] + [row['url'] for row in vectors['keep']]
+        for index, url in enumerate(urls):
+            with self.subTest(url=url):
+                link = delivery.allowed_public_link(url)
+                scrubbed = delivery._scrub_text('See ' + url + ' today')
+                field = delivery.publish_source(url)
+                self.assertEqual(link, agreed['link'][index])
+                self.assertEqual(scrubbed, agreed['scrub'][index])
+                self.assertEqual(field, agreed['field'][index])
+                self.assertNotIn('sfdc-24/conference', (link or '').lower())
+                self.assertNotIn('sfdc-24/conference', scrubbed.lower())
+                self.assertNotIn('sfdc-24/conference', field.lower())
+        for url in vectors['drop']:
+            with self.subTest(dropped=url):
+                self.assertIsNone(delivery.allowed_public_link(url))
+                raw = previous()
+                raw['items'][0]['source'] = url
+                raw['items'][0]['evidence'] = 'Notes at ' + url + ' today'
+                result = delivery.project(raw, now=NOW)
+                self.assertEqual('Notes at today', result['items'][0]['evidence'])
+                self.assertIsNone(delivery.allowed_public_link(result['items'][0]['source']))
+                blob = json.dumps(result['items'][0])
+                self.assertNotIn(url, blob)
+                self.assertNotIn('sfdc-24/conference', blob.lower())
+        for case in vectors['keep']:
+            with self.subTest(kept=case['url']):
+                self.assertEqual(case['link'], delivery.allowed_public_link(case['url']))
+                self.assertEqual(case['link'], delivery.publish_source(case['url']))
+                raw = previous()
+                raw['items'][0]['source'] = case['url']
+                raw['items'][0]['evidence'] = 'See ' + case['url'] + ' today'
+                result = delivery.project(raw, now=NOW)
+                self.assertEqual(case['link'], result['items'][0]['source'])
+                self.assertEqual('See ' + case['link'] + ' today', result['items'][0]['evidence'])
+        self.assertEqual('conference #123', delivery.publish_source('conference #123'))
+        self.assertEqual('not a url', delivery.publish_source('not a url'))
 
 
 class AtomicCLI(unittest.TestCase):
