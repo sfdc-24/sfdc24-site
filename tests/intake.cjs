@@ -20,12 +20,15 @@ function attributes(tag) {
     .map(([, name, double, single, bare]) => [name, double ?? single ?? bare ?? '']));
 }
 const tags = [...html.matchAll(/<(?:input|button)\b[^>]*>/gi)].map(([tag]) => attributes(tag));
-const defaults = Object.fromEntries(tags.filter(a => a.name && a.name !== 'rel').map(a => [a.name, a.value || '']));
+const defaults = Object.fromEntries(tags.filter(a => a.name && a.name !== 'rel' && a.name !== 'interest').map(a => [a.name, a.value || '']));
+const interests = tags.filter(a => a.type === 'radio' && a.name === 'interest');
+const checkedInterests = interests.filter(a => Object.hasOwn(a, 'checked'));
 const relationships = tags.filter(a => a.type === 'radio' && a.name === 'rel');
 const checkedRelationships = relationships.filter(a => Object.hasOwn(a, 'checked'));
 const submitButton = [...html.matchAll(/(<button\b[^>]*>)([\s\S]*?)<\/button>/gi)]
   .find(([, tag]) => attributes(tag).id === 'submitBtn');
 assert.equal(checkedRelationships.length, 1, 'the relationship radios must have exactly one checked default');
+assert.equal(checkedInterests.length, 1, 'the interest radios must have exactly one checked default');
 assert.ok(submitButton && /<span\b[^>]*>/.test(submitButton[2]), 'the submit button must contain its label span');
 
 function harness(href) {
@@ -34,9 +37,11 @@ function harness(href) {
   const handlers = {}, windowHandlers = {};
   let valid = true, done = false;
   let relationship = checkedRelationships[0].value;
+  let interest = checkedInterests[0].value;
   const buttonText = {textContent: ''};
   const elements = {
     leadForm: {elements:{namedItem:n=>fields[n]},querySelector(selector){
+        if (selector === 'input[name="interest"]:checked') return {value:interest};
         assert.equal(selector, 'input[name="rel"]:checked', 'read the selected relationship radio');
         return {value:relationship};
       },
@@ -44,8 +49,10 @@ function harness(href) {
       reset(){
         for (const [key, value] of Object.entries(defaults)) fields[key].value = value;
         relationship = checkedRelationships[0].value;
+        interest = checkedInterests[0].value;
       }},
     description: {value:'<script>not executable</script> & café',focus(){}},
+    descCount: {textContent:''},
     salesforceDescription:fields.description,
     payloadView:{textContent:''},
     submitBtn:{disabled:true,querySelector(selector){
@@ -62,6 +69,11 @@ function harness(href) {
     setRelationship(value){
       assert.ok(relationships.some(a => a.value === value), 'select an existing relationship radio');
       relationship = value;
+      handlers.change();
+    },
+    setInterest(value){
+      assert.ok(interests.some(a => a.value === value), 'select an existing interest radio');
+      interest = value;
       handlers.change();
     }};
 }
@@ -173,14 +185,15 @@ test('invalid input is blocked; valid input uses native POST with literal relati
   assert.equal(prevented,false);
   assert.equal(h.elements.submitBtn.querySelector('span').textContent,'Sending to Salesforce…');
   assert.equal(h.fields.email.value,'verify@example.invalid');
-  assert.equal(h.fields.description.value,'[SFDC24 intake] Relationship: Supplier\n\n<script>not executable</script> & café');
+  assert.equal(h.fields.description.value,'[SFDC24 intake] Relationship: Supplier\n\nInterest: Join the SFDC24 pilot. Details: <script>not executable</script> & café');
   const payload = new URLSearchParams(h.elements.payloadView.textContent);
   assert.equal(payload.get('description'),h.fields.description.value);
   assert.equal(payload.get('company'),'Synthetic & Co');
   assert.equal(payload.get('oid'),defaults.oid);
-  const posted = new Map([['rel','Supplier'],['description',h.fields.description.value]]);
+  const posted = new Map([['rel','Supplier'],['interest','Join the SFDC24 pilot'],['description',h.fields.description.value]]);
   h.handlers.formdata({formData:posted});
   assert.equal(posted.has('rel'),false);
+  assert.equal(posted.has('interest'),false);
   assert.ok(posted.has('description'));
   assert.equal(h.elements.submitBtn.disabled,true);
   h.windowHandlers.pageshow();
@@ -224,7 +237,8 @@ test('the skip link targets the request panel, which contains both form states',
 test('the relationship radiogroup is named by its visible prompt', () => {
   // aria-label would let assistive technology announce a different name than
   // sighted users read; the group must reference the visible prompt instead.
-  const group = html.match(/<div\b[^>]*\brole="radiogroup"[^>]*>/i);
+  const group = [...html.matchAll(/<div\b[^>]*\brole="radiogroup"[^>]*>/gi)]
+    .find(([tag]) => attributes(tag)['aria-labelledby'] === 'rel-prompt');
   assert.ok(group, 'the radiogroup must exist');
   const groupAttrs = attributes(group[0]);
   assert.equal(groupAttrs['aria-labelledby'], 'rel-prompt');
@@ -236,4 +250,59 @@ test('the relationship radiogroup is named by its visible prompt', () => {
   assert.match(html, /<span class="box">Collaborator<\/span>/, 'the visible choice is Collaborator');
   assert.doesNotMatch(html, /\bpartner\b/i, 'the intake page must not say partner');
   assert.match(html, /value="Supplier"/, 'the posted value stays Supplier so the intake contract is unchanged');
+});
+
+test('the lead form offers phone, five interest choices and a counted free-text field', () => {
+  const phone = tags.find(a => a.id === 'phone');
+  assert.ok(phone, 'the phone field must exist');
+  assert.equal(phone.name, 'phone', 'phone uses the standard Web-to-Lead field name');
+  assert.equal(phone.type, 'tel');
+  assert.equal(phone.autocomplete, 'tel');
+  assert.ok(!Object.hasOwn(phone, 'required'), 'phone is optional');
+  for (const id of ['last_name', 'email', 'company']) {
+    assert.ok(Object.hasOwn(tags.find(a => a.id === id), 'required'), id + ' is required');
+  }
+  assert.deepEqual(interests.map(a => a.value), [
+    'Join the SFDC24 pilot',
+    'Consulting inquiry',
+    'A Salesforce project',
+    "SFDC24's framework, design or work",
+    'Partnership or other opportunity',
+  ]);
+  const group = [...html.matchAll(/<div\b[^>]*\brole="radiogroup"[^>]*>/gi)]
+    .map(([tag]) => attributes(tag)).find(a => a['aria-labelledby'] === 'interest-prompt');
+  assert.ok(group, 'the interest radiogroup is named by its visible prompt');
+  assert.ok(!Object.hasOwn(group, 'aria-label'));
+  assert.match(html, /<label\b[^>]*\bid="interest-prompt"[^>]*>What are you interested in\?<\/label>/);
+  const area = html.match(/<textarea\b[^>]*\bid="description"[^>]*>/i);
+  assert.ok(area, 'the free-text field must exist');
+  assert.ok(!Object.hasOwn(attributes(area[0]), 'required'), 'the free-text field is optional');
+  assert.ok(!Object.hasOwn(attributes(area[0]), 'name'), 'only the hidden description field is posted');
+  assert.match(html, /id="descCount"/, 'the soft limit is shown as a counter');
+  assert.match(html, /By sending, you agree we may contact you about your request\./, 'the consent line stays');
+  assert.doesNotMatch(script, /innerHTML|insertAdjacentHTML|document\.write/, 'visitor text is never written as HTML');
+});
+
+test('the interest choice and the visitor words travel in the standard description field', () => {
+  const h = harness('https://www.sfdc24.com/intake/');
+  assert.equal(new URLSearchParams(h.elements.payloadView.textContent).get('phone'), '');
+  h.fields.phone.value = ' +1 555 0100 ';
+  for (const a of interests) {
+    h.setInterest(a.value);
+    const payload = new URLSearchParams(h.elements.payloadView.textContent);
+    assert.equal(payload.get('description'),
+      '[SFDC24 intake] Relationship: Customer\n\nInterest: ' + a.value + '. Details: <script>not executable</script> & café');
+    assert.equal(payload.get('phone'), '+1 555 0100');
+    assert.equal(payload.has('interest'), false);
+  }
+  assert.match(h.elements.descCount.textContent, /^\d+ of about 1,000 characters$/);
+  h.elements.description.value = '   ';
+  h.handlers.input();
+  assert.equal(h.fields.description.value, '[SFDC24 intake] Relationship: Customer\n\nInterest: Partnership or other opportunity.');
+  h.elements.description.value = 'x'.repeat(1001);
+  h.handlers.input();
+  assert.match(h.elements.descCount.textContent, /^1,001 of about 1,000 characters\. Longer is fine/);
+  h.fields.phone.value = ' +1 555 0100 ';
+  h.handlers.submit({preventDefault(){}});
+  assert.equal(h.fields.phone.value, '+1 555 0100', 'phone is trimmed before the native POST');
 });

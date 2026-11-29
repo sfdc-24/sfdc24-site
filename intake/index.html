@@ -66,6 +66,13 @@
     font-size:14px;font-weight:600;color:var(--muted);background:var(--ground);transition:.15s}
   .seg input:checked+.box{border-color:var(--acc);color:var(--acc);background:rgba(0,255,166,.08)}
   .seg input:focus-visible+.box{box-shadow:0 0 0 3px rgba(0,255,166,.15)}
+  /* Interest chips: four choices, two per row, one per row on a small phone. */
+  .seg.seg-wrap{display:grid;grid-template-columns:1fr 1fr}
+  .seg.seg-wrap label:last-child:nth-child(odd){grid-column:1/-1}
+  @media (max-width:460px){.seg.seg-wrap{grid-template-columns:1fr}}
+  .seg .box{min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+  .field .count{display:block;text-align:right;font-size:13px;color:var(--muted);margin-top:4px}
+  .field input,.field textarea{box-sizing:border-box;min-height:44px}
   .submit{width:100%;margin-top:6px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;
     background:var(--acc);color:#fff;border:none;border-radius:9px;padding:14px;
     display:flex;align-items:center;justify-content:center;gap:9px;transition:filter .15s,transform .05s}
@@ -142,6 +149,7 @@
     <div class="eyebrow">Start here · Gate 1</div>
     <h1>Tell us what you want to build.</h1>
     <p>An independent community resource. Tell us what is going wrong and you will get a straight answer about whether it is worth a conversation. The notes cover automation and AI enablement.</p>
+    <p>Interested in the SFDC24 pilot, a consulting inquiry, a Salesforce project, SFDC24&rsquo;s framework, design or work, or another opportunity? Choose one below and leave your name, work email and company. A phone number is optional.</p>
     <p>Describe it in plain language. When you submit, your browser posts your details to Salesforce Web-to-Lead. This page cannot confirm that Salesforce received or stored them. No account to create, nothing to install.</p>
     <span class="chip">Intake prototype · Salesforce Web-to-Lead</span>
   </div>
@@ -159,12 +167,23 @@
         <input type="hidden" name="description" id="salesforceDescription" value="">
 
         <div class="field">
-          <label for="description">What do you want to build or run? <span class="hint">— plain language</span></label>
-          <textarea id="description" maxlength="31000" placeholder="e.g. Our case intake has grown complicated. We need one clear process for customers and the service team."></textarea>
+          <label id="interest-prompt">What are you interested in?</label>
+          <div class="seg seg-wrap" role="radiogroup" aria-labelledby="interest-prompt">
+            <label><input type="radio" name="interest" value="Join the SFDC24 pilot" checked><span class="box">Join the SFDC24 pilot</span></label>
+            <label><input type="radio" name="interest" value="Consulting inquiry"><span class="box">Consulting inquiry</span></label>
+            <label><input type="radio" name="interest" value="A Salesforce project"><span class="box">A Salesforce project</span></label>
+            <label><input type="radio" name="interest" value="SFDC24's framework, design or work"><span class="box">SFDC24&rsquo;s framework, design or work</span></label>
+            <label><input type="radio" name="interest" value="Partnership or other opportunity"><span class="box">Partnership or other opportunity</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="description">Tell us about your use case or interest <span class="hint">— SFDC24&rsquo;s framework, design or work; optional, plain language</span></label>
+          <textarea id="description" maxlength="31000" aria-describedby="descCount" placeholder="e.g. Our case intake has grown complicated. We need one clear process for customers and the service team. Or describe the consulting help you need, or what interests you about how SFDC24 is designed and built."></textarea>
+          <span class="count" id="descCount">0 of about 1,000 characters</span>
         </div>
         <div class="row2">
           <div class="field">
-            <label for="first_name">First name</label>
+            <label for="first_name">First name <span class="hint">— optional</span></label>
             <input id="first_name" name="first_name" maxlength="40" autocomplete="given-name">
           </div>
           <div class="field">
@@ -183,6 +202,10 @@
           </div>
         </div>
         <div class="field">
+          <label for="phone">Phone <span class="hint">— optional</span></label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" maxlength="40" autocomplete="tel">
+        </div>
+        <div class="field">
           <label id="rel-prompt">You are a…</label>
           <div class="seg" role="radiogroup" aria-labelledby="rel-prompt">
             <label><input type="radio" name="rel" value="Customer" checked><span class="box">Customer</span></label>
@@ -193,7 +216,7 @@
           <span>Submit request</span>
         </button>
         <p class="consent">By sending, you agree we may contact you about your request.</p>
-        <noscript><p>JavaScript is required to include your request and relationship. Please enable it before submitting.</p></noscript>
+        <noscript><p>JavaScript is required to include your request, interest and relationship. Please enable it before submitting.</p></noscript>
       </form>
 
       <div class="done" id="doneState" aria-live="polite">
@@ -249,7 +272,7 @@
     <div class="card">
       <h4>Submission destination</h4>
       <p>The form targets Salesforce Web-to-Lead with your contact details and description. This page does not verify receipt or storage.</p>
-      <p>The form places the selected customer or supplier relationship in the outbound Salesforce description field. No custom field is used.</p>
+      <p>The form places the selected customer or supplier relationship, your interest choice and your own words in the outbound Salesforce description field. A phone number, if you give one, goes in the standard phone field. No custom field is used, and this page keeps no copy of its own.</p>
     </div>
     <div class="card">
       <h4>If your request reaches us</h4>
@@ -287,7 +310,8 @@
   var submit = document.getElementById("submitBtn");
   var request = document.getElementById("description");
   var storedDescription = document.getElementById("salesforceDescription");
-  var names = ["first_name", "last_name", "email", "company"];
+  var names = ["first_name", "last_name", "email", "company", "phone"];
+  var counter = document.getElementById("descCount");
   var returnUrl = new URL(window.location.href);
   if (returnUrl.protocol !== "https:" && returnUrl.protocol !== "http:") {
     submit.querySelector("span").textContent = "Open the hosted intake page to submit";
@@ -302,7 +326,17 @@
     // Reapply after form.reset(), which restores the empty markup default.
     form.elements.namedItem("retURL").value = returnUrl.href;
     var relationship = form.querySelector('input[name="rel"]:checked').value;
-    storedDescription.value = "[SFDC24 intake] Relationship: " + relationship + "\n\n" + request.value.trim();
+    var interest = form.querySelector('input[name="interest"]:checked').value;
+    var details = request.value.trim();
+    // Plain text only: the visitor's words go into field values and
+    // textContent, never into markup.
+    storedDescription.value = "[SFDC24 intake] Relationship: " + relationship + "\n\nInterest: " + interest + "." +
+      (details ? " Details: " + details : "");
+    if (counter) {
+      var used = request.value.length;
+      counter.textContent = used.toLocaleString("en-US") + " of about 1,000 characters" +
+        (used > 1000 ? ". Longer is fine, though shorter is easier to read." : "");
+    }
     var payload = {};
     ["oid", "retURL", "lead_source"].concat(names).forEach(function (name) {
       payload[name] = form.elements.namedItem(name).value.trim();
@@ -314,8 +348,9 @@
   form.addEventListener("input", updatePayload);
   form.addEventListener("change", updatePayload);
   form.addEventListener("formdata", function (event) {
-    // Relationship is captured in Description; rel is not a Salesforce field.
+    // Relationship and interest are captured in Description; neither is a Salesforce field.
     event.formData.delete("rel");
+    event.formData.delete("interest");
   });
   form.addEventListener("submit", function (event) {
     names.forEach(function (name) {

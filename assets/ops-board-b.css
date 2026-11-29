@@ -163,7 +163,7 @@ animation:follow-block 1s ease-in-out infinite
 .side-node{flex:1}
 }
 @media (max-width:720px){
-body.sitefoot.ops > .wrap{padding:2px 12px 10px}
+body.sitefoot.ops > .wrap{padding:2px 16px 10px}
 .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
 .path{grid-template-columns:minmax(0,1fr)}
 .release-rail{display:flex;flex-direction:column;gap:0}

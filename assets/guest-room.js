@@ -94,9 +94,9 @@
   ];
   // The demo welcome's first line, for the owner to pick: WELCOME_PICK, or ?notice=a|b|c on the link to compare them.
   var WELCOME_LINES = {
-    a: "A private demo built around your business. Rigel, our AI consultant, runs it live on a sample " +
+    a: "A private demo built around your business. Rigel, our AI solution consultant, runs it live on a sample " +
       "Salesforce org, so you can try anything.",
-    b: "Your private session with Rigel, our AI consultant. Tell Rigel about your business and watch the " +
+    b: "Your private session with Rigel, our AI solution consultant. Tell Rigel about your business and watch the " +
       "answer take shape on screen.",
     c: "A live, one-to-one demo made for your questions. Rigel listens, asks about your business, and shows " +
       "you the answer in Salesforce."

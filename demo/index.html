@@ -5,18 +5,18 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Live demo &mdash; sfdc24.com</title>
-<meta name="description" content="A 20-minute live demo with Rigel, an AI solution consultant: your problem, live discovery, a live sketch and a one-page plan. Not affiliated with Salesforce, Inc.">
+<meta name="description" content="A 20-minute live demo with Rigel, an AI solution consultant: your problem, live discovery, a live sketch and a one-page draft proposal. Not affiliated with Salesforce, Inc.">
 <link rel="canonical" href="https://www.sfdc24.com/demo/">
 <meta name="theme-color" content="#191919">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sfdc24.com">
 <meta property="og:url" content="https://www.sfdc24.com/demo/">
 <meta property="og:title" content="Live demo with Rigel &mdash; sfdc24.com">
-<meta property="og:description" content="A 20-minute live demo with Rigel, an AI solution consultant: your problem, live discovery, a live sketch and a one-page plan. Not affiliated with Salesforce, Inc.">
+<meta property="og:description" content="A 20-minute live demo with Rigel, an AI solution consultant: your problem, live discovery, a live sketch and a one-page draft proposal. Not affiliated with Salesforce, Inc.">
 <meta property="og:image" content="https://www.sfdc24.com/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Live demo with Rigel &mdash; sfdc24.com">
-<meta name="twitter:description" content="A 20-minute live demo with Rigel, an AI solution consultant: your problem, live discovery, a live sketch and a one-page plan. Not affiliated with Salesforce, Inc.">
+<meta name="twitter:description" content="A 20-minute live demo with Rigel, an AI solution consultant: your problem, live discovery, a live sketch and a one-page draft proposal. Not affiliated with Salesforce, Inc.">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -36,9 +36,24 @@
   .demo-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;
     border-radius:999px;background:#0A66C2;color:#fff;font-weight:600;font-size:16px;text-decoration:none}
   .demo-btn:hover{background:#0d2a52}
+  .demo-btn-alt{background:transparent;color:#0A66C2;border:1px solid #0A66C2;text-align:center;padding:8px 24px;box-sizing:border-box}
+  .demo-btn-alt:hover{background:#0A66C2;color:#fff}
   .demo-btn:focus-visible{outline:3px solid #8FC7FF;outline-offset:3px}
   .demo-fine{font-size:14px;color:var(--mute)}
   @media (max-width:420px){.demo-btn{flex:1 1 100%}}
+/* Story figures: the Method page's figure pattern. Colour tokens only. */
+.story-figure{margin:12px 0 16px;padding:16px;background:var(--raised);border:1px solid var(--rule);border-radius:6px;max-width:960px;box-sizing:border-box}
+.story-figure svg{display:block;width:100%;height:auto}
+.story-figure .flow-tall{display:none;max-width:420px;margin:0 auto}
+.story-figure figcaption{font-size:14px;color:var(--mute);margin:10px 0 0;max-width:70ch}
+@media (max-width:620px){
+  .story-figure{padding:12px}
+  .story-figure .flow-wide{display:none}
+  .story-figure .flow-tall{display:block}
+}
+/* This page is one narrow column, so the figures always use their stacked drawing. */
+.story-figure .flow-wide{display:none}
+.story-figure .flow-tall{display:block}
 </style>
 </head>
 <body class="sitefoot" data-chrome-section="Live demo">
@@ -54,8 +69,85 @@
 <ol class="demo-steps" aria-labelledby="see">
   <li><span class="demo-n" aria-hidden="true">1</span><span><b>Your problem</b>Bring a real one, such as a move to Salesforce, a quote that stalls or a seasonal flood of documents.</span></li>
   <li><span class="demo-n" aria-hidden="true">2</span><span><b>Live discovery</b>Rigel asks about the current setup, the processes, the people and the risks, one question at a time.</span></li>
-  <li><span class="demo-n" aria-hidden="true">3</span><span><b>A live sketch and a one-page plan</b>He sketches the solution on screen. After the call, a one-page plan with estimates follows, approved by the founder before it is sent.</span></li>
+  <li><span class="demo-n" aria-hidden="true">3</span><span><b>A live sketch and a one-page draft proposal</b>He sketches the solution on screen. After the call, a one-page draft proposal with estimates follows, approved by the founder before it is sent.</span></li>
 </ol>
+    <figure class="story-figure" id="fig-call">
+        <svg class="flow-wide" viewBox="0 0 960 257" role="img" aria-label="How a call with Rigel flows today: you speak, Rigel answers in one voice, the shared Salesforce screen and a live sketch move while you watch, and a one-page draft proposal follows after the call." aria-labelledby="fig-call-wide-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="fig-call-wide-title">How a call with Rigel flows today: you speak, Rigel answers in one voice, the shared Salesforce screen and a live sketch move while you watch, and a one-page draft proposal follows after the call.</title>
+        <defs><marker id="fig-call-wide-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--mute)"/></marker></defs>
+
+        <text x="20" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">1 · YOU</text>
+        <rect x="20" y="38" width="204" height="161" rx="6" style="fill:var(--soft);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(36.0 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 5 h22 v14 h-12 l-6 5 v-5 h-4 z"/><path d="M9 10 h10 M9 14 h7"/></g>
+        <text x="36" y="106" style="font:600 14px var(--ui);fill:var(--ink)">You speak</text>
+        <text x="36" y="128" style="font:500 12px var(--ui);fill:var(--mute)">a real business problem,</text>
+        <text x="36" y="145" style="font:500 12px var(--ui);fill:var(--mute)">in your own words</text>
+        <path d="M228 118 L254 118" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-call-wide-arrow)"/>
+        <text x="258" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">2 · RIGEL</text>
+        <rect x="258" y="38" width="204" height="161" rx="6" style="fill:var(--paper);stroke:var(--accent);stroke-width:1.5"/>
+        <g transform="translate(274.5 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11 v6 M9 7 v14 M14 3 v22 M19 8 v12 M24 11 v6"/></g>
+        <rect x="407" y="52" width="44" height="22" rx="11" style="fill:var(--accent)"/><text x="429" y="67" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--paper)">LIVE</text>
+        <text x="274" y="106" style="font:600 14px var(--ui);fill:var(--ink)">One voice answers</text>
+        <text x="274" y="128" style="font:500 12px var(--ui);fill:var(--mute)">discovery, one question</text>
+        <text x="274" y="145" style="font:500 12px var(--ui);fill:var(--mute)">at a time</text>
+        <path d="M466 118 L493 118" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-call-wide-arrow)"/>
+        <text x="497" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">3 · THE SHARED SCREEN</text>
+        <rect x="497" y="38" width="204" height="161" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(513.0 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 4 h22 v15 h-22 z M10 24 h8 M14 19 v5"/><path d="M12 8 l6 5 l-3.5 .6 l-1.6 3.2 z"/></g>
+        <text x="513" y="106" style="font:600 14px var(--ui);fill:var(--ink)">The screen moves</text>
+        <text x="513" y="128" style="font:500 12px var(--ui);fill:var(--mute)">he clicks through Salesforce</text>
+        <text x="513" y="145" style="font:500 12px var(--ui);fill:var(--mute)">and sketches the solution;</text>
+        <text x="513" y="162" style="font:500 12px var(--ui);fill:var(--mute)">a save waits for a clear yes</text>
+        <path d="M704 118 L732 118" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-call-wide-arrow)"/>
+        <text x="736" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">4 · AFTER THE CALL</text>
+        <rect x="736" y="38" width="204" height="161" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(751.5 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M6 3 h11 l5 5 v17 h-16 z M17 3 v5 h5"/><path d="M10 13 h8 M10 17 h8 M10 21 h5"/></g>
+        <text x="752" y="106" style="font:600 14px var(--ui);fill:var(--ink)">A one-page draft</text>
+        <text x="752" y="126" style="font:600 14px var(--ui);fill:var(--ink)">proposal</text>
+        <text x="752" y="148" style="font:500 12px var(--ui);fill:var(--mute)">with estimates, approved by</text>
+        <text x="752" y="165" style="font:500 12px var(--ui);fill:var(--mute)">the founder before it is sent</text>
+        <path d="M838 199 V225 H122 V203" style="fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 4" marker-end="url(#fig-call-wide-arrow)"/>
+        <text x="480" y="245" text-anchor="middle" style="font:500 12px var(--ui);fill:var(--mute)">you watch, react and steer, and the next turn begins</text>
+        </svg>
+        <svg class="flow-tall" viewBox="0 0 340 620" role="img" aria-label="How a call with Rigel flows today: you speak, Rigel answers in one voice, the shared Salesforce screen and a live sketch move while you watch, and a one-page draft proposal follows after the call." aria-labelledby="fig-call-tall-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="fig-call-tall-title">How a call with Rigel flows today: you speak, Rigel answers in one voice, the shared Salesforce screen and a live sketch move while you watch, and a one-page draft proposal follows after the call.</title>
+        <defs><marker id="fig-call-tall-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--mute)"/></marker></defs>
+
+        <text x="20" y="22" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">1 · YOU</text>
+        <rect x="20" y="32" width="300" height="91" rx="6" style="fill:var(--soft);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(34 48) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 5 h22 v14 h-12 l-6 5 v-5 h-4 z"/><path d="M9 10 h10 M9 14 h7"/></g>
+        <text x="76" y="62" style="font:600 15px var(--ui);fill:var(--ink)">You speak</text>
+        <text x="76" y="83" style="font:500 13px var(--ui);fill:var(--mute)">a real business problem,</text>
+        <text x="76" y="101" style="font:500 13px var(--ui);fill:var(--mute)">in your own words</text>
+        <path d="M170 126 L170 142" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-call-tall-arrow)"/>
+        <text x="20" y="159" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">2 · RIGEL</text>
+        <rect x="20" y="169" width="300" height="91" rx="6" style="fill:var(--paper);stroke:var(--accent);stroke-width:1.5"/>
+        <g transform="translate(34 185) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11 v6 M9 7 v14 M14 3 v22 M19 8 v12 M24 11 v6"/></g>
+        <rect x="264" y="179" width="44" height="22" rx="11" style="fill:var(--accent)"/><text x="286" y="194" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--paper)">LIVE</text>
+        <text x="76" y="199" style="font:600 15px var(--ui);fill:var(--ink)">One voice answers</text>
+        <text x="76" y="220" style="font:500 13px var(--ui);fill:var(--mute)">discovery, one question</text>
+        <text x="76" y="238" style="font:500 13px var(--ui);fill:var(--mute)">at a time</text>
+        <path d="M170 263 L170 279" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-call-tall-arrow)"/>
+        <text x="20" y="296" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">3 · THE SHARED SCREEN</text>
+        <rect x="20" y="306" width="300" height="109" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(34 322) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 4 h22 v15 h-22 z M10 24 h8 M14 19 v5"/><path d="M12 8 l6 5 l-3.5 .6 l-1.6 3.2 z"/></g>
+        <text x="76" y="336" style="font:600 15px var(--ui);fill:var(--ink)">The screen moves</text>
+        <text x="76" y="357" style="font:500 13px var(--ui);fill:var(--mute)">he clicks through Salesforce and</text>
+        <text x="76" y="375" style="font:500 13px var(--ui);fill:var(--mute)">sketches the solution; a save</text>
+        <text x="76" y="393" style="font:500 13px var(--ui);fill:var(--mute)">waits for a clear yes</text>
+        <path d="M170 418 L170 434" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-call-tall-arrow)"/>
+        <text x="20" y="451" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">4 · AFTER THE CALL</text>
+        <rect x="20" y="461" width="300" height="91" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(34 477) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M6 3 h11 l5 5 v17 h-16 z M17 3 v5 h5"/><path d="M10 13 h8 M10 17 h8 M10 21 h5"/></g>
+        <text x="76" y="491" style="font:600 15px var(--ui);fill:var(--ink)">A one-page draft proposal</text>
+        <text x="76" y="512" style="font:500 13px var(--ui);fill:var(--mute)">with estimates, approved by the</text>
+        <text x="76" y="530" style="font:500 13px var(--ui);fill:var(--mute)">founder before it is sent</text>
+        <path d="M170 555 L170 571" style="fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 4" marker-end="url(#fig-call-tall-arrow)"/>
+        <rect x="20" y="576" width="300" height="34" rx="17" style="fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 4"/>
+        <text x="170" y="598" text-anchor="middle" style="font:500 13px var(--ui);fill:var(--mute)">you react, and the next turn begins</text>
+        </svg>
+      <figcaption>All four steps are live today. On a demo booked from this page the founder hosts and speaks to Rigel while you watch and listen.</figcaption>
+    </figure>
 
 <h2 id="how">How it works on the call</h2>
 <ul aria-labelledby="how">
@@ -64,6 +156,64 @@
   <li>A demo booked here is hosted by the founder. Today you watch and listen while the founder speaks to Rigel. Next, in testing: an invited demo where you say hello to Rigel yourself; its Join press asks for the microphone, and you can join it without recording.</li>
   <li>Rigel drives a shared Salesforce screen of our own. Clicks are free; nothing is saved without a clear yes.</li>
 </ul>
+    <figure class="story-figure" id="fig-safety">
+        <svg class="flow-wide" viewBox="0 0 960 193" role="img" aria-label="The safety rules on the shared Salesforce screen: clicks are free, a save waits for a clear yes, and a solo guest demo is sealed and switched off on live calls." aria-labelledby="fig-safety-wide-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="fig-safety-wide-title">The safety rules on the shared Salesforce screen: clicks are free, a save waits for a clear yes, and a solo guest demo is sealed and switched off on live calls.</title>
+        <defs><marker id="fig-safety-wide-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--mute)"/></marker></defs>
+
+        <text x="20" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">RULE 1</text>
+        <rect x="20" y="38" width="293" height="141" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(36.0 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 3 l14 11 l-6.5 1.2 l-3 6.8 z"/><path d="M17 20 l3 5"/></g>
+        <rect x="258" y="52" width="44" height="22" rx="11" style="fill:var(--accent)"/><text x="280" y="67" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--paper)">LIVE</text>
+        <text x="36" y="106" style="font:600 14px var(--ui);fill:var(--ink)">Clicks are free</text>
+        <text x="36" y="128" style="font:500 12px var(--ui);fill:var(--mute)">Rigel opens pages, tabs and</text>
+        <text x="36" y="145" style="font:500 12px var(--ui);fill:var(--mute)">records without asking.</text>
+        <text x="333" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">RULE 2</text>
+        <rect x="333" y="38" width="293" height="141" rx="6" style="fill:var(--paper);stroke:var(--accent);stroke-width:1.5"/>
+        <g transform="translate(349.3333333333333 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M5 13 h18 v12 h-18 z"/><path d="M9 13 v-4 a5 5 0 0 1 10 0 v4"/><path d="M14 17.5 v3.5"/></g>
+        <rect x="571" y="52" width="44" height="22" rx="11" style="fill:var(--accent)"/><text x="593" y="67" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--paper)">LIVE</text>
+        <text x="349" y="106" style="font:600 14px var(--ui);fill:var(--ink)">A save waits for a yes</text>
+        <text x="349" y="128" style="font:500 12px var(--ui);fill:var(--mute)">Save, Submit, Delete and Send</text>
+        <text x="349" y="145" style="font:500 12px var(--ui);fill:var(--mute)">are read back and wait for</text>
+        <text x="349" y="162" style="font:500 12px var(--ui);fill:var(--mute)">a clear spoken yes.</text>
+        <text x="647" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">RULE 3</text>
+        <rect x="647" y="38" width="293" height="141" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5;stroke-dasharray:5 4"/>
+        <g transform="translate(662.6666666666666 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14 3 l10 3.5 v7.5 c0 6.5 -4.2 10 -10 12 c-5.8 -2 -10 -5.5 -10 -12 v-7.5 z"/><path d="M9.5 14 l3.5 3.5 l6 -7"/></g>
+        <rect x="843" y="52" width="85" height="22" rx="11" style="fill:var(--paper);stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 3"/><text x="886" y="67" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--mute)">IN TESTING</text>
+        <text x="663" y="106" style="font:600 14px var(--ui);fill:var(--ink)">A solo demo is sealed</text>
+        <text x="663" y="128" style="font:500 12px var(--ui);fill:var(--mute)">No saves and none of the</text>
+        <text x="663" y="145" style="font:500 12px var(--ui);fill:var(--mute)">host&#x27;s context. Switched off</text>
+        <text x="663" y="162" style="font:500 12px var(--ui);fill:var(--mute)">on live calls today.</text>
+        </svg>
+        <svg class="flow-tall" viewBox="0 0 340 441" role="img" aria-label="The safety rules on the shared Salesforce screen: clicks are free, a save waits for a clear yes, and a solo guest demo is sealed and switched off on live calls." aria-labelledby="fig-safety-tall-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="fig-safety-tall-title">The safety rules on the shared Salesforce screen: clicks are free, a save waits for a clear yes, and a solo guest demo is sealed and switched off on live calls.</title>
+        <defs><marker id="fig-safety-tall-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--mute)"/></marker></defs>
+
+        <text x="20" y="22" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">RULE 1</text>
+        <rect x="20" y="32" width="300" height="91" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(34 48) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 3 l14 11 l-6.5 1.2 l-3 6.8 z"/><path d="M17 20 l3 5"/></g>
+        <rect x="264" y="42" width="44" height="22" rx="11" style="fill:var(--accent)"/><text x="286" y="57" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--paper)">LIVE</text>
+        <text x="76" y="62" style="font:600 15px var(--ui);fill:var(--ink)">Clicks are free</text>
+        <text x="76" y="83" style="font:500 13px var(--ui);fill:var(--mute)">Rigel opens pages, tabs and</text>
+        <text x="76" y="101" style="font:500 13px var(--ui);fill:var(--mute)">records without asking.</text>
+        <text x="20" y="147" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">RULE 2</text>
+        <rect x="20" y="157" width="300" height="111" rx="6" style="fill:var(--paper);stroke:var(--accent);stroke-width:1.5"/>
+        <g transform="translate(34 173) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M5 13 h18 v12 h-18 z"/><path d="M9 13 v-4 a5 5 0 0 1 10 0 v4"/><path d="M14 17.5 v3.5"/></g>
+        <rect x="264" y="167" width="44" height="22" rx="11" style="fill:var(--accent)"/><text x="286" y="182" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--paper)">LIVE</text>
+        <text x="76" y="209" style="font:600 15px var(--ui);fill:var(--ink)">A save waits for a yes</text>
+        <text x="76" y="230" style="font:500 13px var(--ui);fill:var(--mute)">Save, Submit, Delete and Send</text>
+        <text x="76" y="248" style="font:500 13px var(--ui);fill:var(--mute)">wait for a clear spoken yes.</text>
+        <text x="20" y="292" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">RULE 3</text>
+        <rect x="20" y="302" width="300" height="129" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5;stroke-dasharray:5 4"/>
+        <g transform="translate(34 318) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14 3 l10 3.5 v7.5 c0 6.5 -4.2 10 -10 12 c-5.8 -2 -10 -5.5 -10 -12 v-7.5 z"/><path d="M9.5 14 l3.5 3.5 l6 -7"/></g>
+        <rect x="223" y="312" width="85" height="22" rx="11" style="fill:var(--paper);stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 3"/><text x="266" y="327" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--mute)">IN TESTING</text>
+        <text x="76" y="354" style="font:600 15px var(--ui);fill:var(--ink)">A solo demo is sealed</text>
+        <text x="76" y="375" style="font:500 13px var(--ui);fill:var(--mute)">No saves and none of the host&#x27;s</text>
+        <text x="76" y="393" style="font:500 13px var(--ui);fill:var(--mute)">context. Switched off on live</text>
+        <text x="76" y="411" style="font:500 13px var(--ui);fill:var(--mute)">calls today.</text>
+        </svg>
+      <figcaption>Rules 1 and 2 are live on every call. Rule 3 covers an invited demo without the founder in the room, which stays switched off on live calls while it is tested.</figcaption>
+    </figure>
 
 <h2 id="data">Your data</h2>
 <p><b>Today.</b> Demos run in a Salesforce Developer Edition org of our own, on a dedicated cloud VM in our Google Cloud project; your records are not used in a demo. The conversation and what is on the shared screen are sent to model providers&#39; APIs to produce Rigel&#39;s replies.</p>
@@ -71,11 +221,12 @@
 <p data-keep-names="1"><b>Target.</b> Model calls stay inside our cloud, VM to VM, through Vertex AI, with one isolated container per call before any customer-org work.</p>
 
 <h2 id="live">Live today, and what comes next</h2>
-<p>Live today: discovery, assessment, planning and the live sketch in one call, and the one-page plan after it. The move itself is delivered by our team, AI-accelerated and reviewed at every step. A full move into Salesforce with minimal intervention is the direction, not a live feature.</p>
-<p>Next, in testing: One Mind for Rigel. A scorecard, his own screen, two thinking lanes, Salesforce narration in standard terms, a growing knowledge base, a learning loop and verified click recipes are built and switched off on live calls. The founder&rsquo;s full test is Sun 29 Nov.</p>
+<p>Live today: discovery, assessment, planning and the live sketch in one call, and the one-page draft proposal after it. The move itself is delivered by our team, AI-accelerated and reviewed at every step. A full move into Salesforce with minimal intervention is the direction, not a live feature.</p>
+<p>Next, in testing: One Mind for Rigel, built and switched off on live calls: one mind with two thinking lanes (a fast reply and a deeper think-ahead), a growing, sourced knowledge base curated by a chief-of-staff agent, standard Salesforce narration while he clicks, verified click recipes, a learning loop after each call, a calm two-line board and a scorecard. The founder&rsquo;s full test is Sun 29 Nov. <a href="/method/#one-mind">How One Mind works</a>.</p>
 
 <div class="demo-cta">
   <a class="demo-btn" href="mailto:abdus@sfdc24.com?subject=Live%20demo%20with%20Rigel">Book a live demo</a>
+  <a class="demo-btn demo-btn-alt" href="/intake/">Join the pilot or ask about consulting</a>
   <a href="/">Back to the homepage</a>
 </div>
 <p class="demo-fine">Independent, and not affiliated with Salesforce, Inc.</p>
