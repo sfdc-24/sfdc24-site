@@ -583,3 +583,8 @@
 {"ms": 109.6, "ok": true, "path": "/assets/prototype-canvas.js", "run": "46181560491", "sha": "86a58a9c305bba01cddc3abb4db2a65ca809f82a", "status": 200, "target": "www", "ts": "2026-11-28T19:31:28Z", "v": 1}
 {"ms": 87.6, "ok": true, "path": "/data/next-release.json", "run": "46181560491", "sha": "86a58a9c305bba01cddc3abb4db2a65ca809f82a", "status": 200, "target": "www", "ts": "2026-11-28T19:31:28Z", "v": 1}
 {"ms": 89.1, "ok": true, "path": "/health?probe=1", "run": "46181560491", "sha": "86a58a9c305bba01cddc3abb4db2a65ca809f82a", "status": 200, "target": "controller", "ts": "2026-11-28T19:31:28Z", "v": 1}
+{"ms": 297.0, "ok": true, "path": "/", "run": "46221771779", "sha": "f637a10bb4606ab85d721066f2ec39e5974be1f0", "status": 200, "target": "www", "ts": "2026-11-29T03:45:40Z", "v": 1}
+{"ms": 166.7, "ok": true, "path": "/assets/voice-conversation.js", "run": "46221771779", "sha": "f637a10bb4606ab85d721066f2ec39e5974be1f0", "status": 200, "target": "www", "ts": "2026-11-29T03:45:40Z", "v": 1}
+{"ms": 173.5, "ok": true, "path": "/assets/prototype-canvas.js", "run": "46221771779", "sha": "f637a10bb4606ab85d721066f2ec39e5974be1f0", "status": 200, "target": "www", "ts": "2026-11-29T03:45:40Z", "v": 1}
+{"ms": 166.6, "ok": true, "path": "/data/next-release.json", "run": "46221771779", "sha": "f637a10bb4606ab85d721066f2ec39e5974be1f0", "status": 200, "target": "www", "ts": "2026-11-29T03:45:40Z", "v": 1}
+{"ms": 96.2, "ok": true, "path": "/health?probe=1", "run": "46221771779", "sha": "f637a10bb4606ab85d721066f2ec39e5974be1f0", "status": 200, "target": "controller", "ts": "2026-11-29T03:45:40Z", "v": 1}
