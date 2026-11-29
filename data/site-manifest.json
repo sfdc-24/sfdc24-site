@@ -1,5 +1,5 @@
 {
-  "built": "2026-11-29T01:10:16Z",
+  "built": "2026-11-29T01:39:45Z",
   "scope": "homepage",
   "paths": {
     "home": "index.html",
@@ -78,7 +78,7 @@
       "id": "check note human",
       "text": "Verified — no live system was read",
       "present": true,
-      "offset": 151133,
+      "offset": 151088,
       "where": "checkReply"
     },
     {
@@ -125,25 +125,25 @@
     },
     {
       "text": ">Salesforce focus</p>\n        <p class=",
-      "offset": 119233,
+      "offset": 119188,
       "org_noun": true,
       "first_person": false
     },
     {
       "text": "one handover between two named teams, not an org-wide ownership redesign",
-      "offset": 156889,
+      "offset": 156844,
       "org_noun": true,
       "first_person": false
     },
     {
       "text": ", match:/\\bapp\\b|\\bapplication\\b|\\bprototype\\b|build (a|an|me) /i,\n      scope:",
-      "offset": 157312,
+      "offset": 157267,
       "org_noun": false,
       "first_person": true
     },
     {
       "text": " + byIdx) + (mine ? ",
-      "offset": 170549,
+      "offset": 170504,
       "org_noun": false,
       "first_person": true
     }
