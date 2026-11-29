@@ -254,11 +254,10 @@ nav.chromenav,nav.barnav{display:none!important}
     min-height:0;min-width:0}
   .chrome-foot a, .chrome-menu nav a, .cta a, .links a, .legal a, p > a, li > a{
     min-height:44px;display:inline-flex;align-items:center}
-  /* Short link labels (Ops, Terms, a pull request number) still get a 44px-wide target. */
-  .chrome-foot a, .crumb a, .ms-funnel a, .tl-refs a, .links a{min-width:44px;justify-content:center}
+  /* Short link labels (Ops, Terms, a pull request number) still get a 44px-wide target. Not on the live call page: it is
+     one screen (100dvh), and wider footer links wrap its footer onto a second row and shrink the sketch below its 300px
+     floor (proto_canvas.spec). Its footer links keep the 44px height every page has. */
+  body:not([data-chrome-section="Conference"]) .chrome-foot a, .crumb a, .ms-funnel a, .tl-refs a, .links a{min-width:44px;justify-content:center}
   #nextDeploy{min-height:44px;display:flex;align-items:center}
-  /* The live call page is one screen (100dvh): wider footer links wrap the footer onto a second row and
-     shrink the sketch below its 300px floor (proto_canvas.spec). Keep the call page's footer compact. */
-  body.conf-live .chrome-foot a{min-height:0;min-width:0}
   .caveat, .updated, .hero-sub, .lede, .legal p, .legal li{font-size:16px}
 }
