@@ -1,9 +1,11 @@
 html,body{margin:0;background:#070b12;color:#e7f2fb;overflow-x:hidden;max-width:100%}
-body.xp{min-height:100vh;font:15px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body.xp{min-height:100vh;font:16px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 .xp-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#05080e;border-bottom:1px solid rgba(126,231,255,.18)}
 .xp-mark{color:#fff;font-weight:700;text-decoration:none;letter-spacing:-.02em;min-height:44px;display:inline-flex;align-items:center}
 .xp-where{font:600 11px/1 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#8fd8ff}
-.xp-main{box-sizing:border-box;width:min(1100px,100%);margin:0 auto;padding:12px 12px 28px}
+.xp-main{box-sizing:border-box;width:min(1100px,100%);margin:0 auto;padding:12px 16px 28px}
+#xp-lock a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.xp-mark{min-width:44px}
 .xp-lock{margin:18vh 0 0;text-align:center;color:#9fb3c8}
 .xp-lock h1{margin:0 0 8px;font-size:22px;color:#fff}
 .xp-badge{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}

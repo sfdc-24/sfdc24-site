@@ -62,6 +62,16 @@ p{max-width:64ch;margin:0 0 12px}
   border:1px solid var(--rule);border-left:3px solid #191919;border-radius:8px;font-size:15px;line-height:1.5}
 .triage b{color:var(--ink)}
 .next a{font-weight:600}
+/* Story figures: the Method page's figure pattern. Colour tokens only. */
+.story-figure{margin:12px 0 16px;padding:16px;background:var(--raised);border:1px solid var(--rule);border-radius:6px;max-width:960px;box-sizing:border-box}
+.story-figure svg{display:block;width:100%;height:auto}
+.story-figure .flow-tall{display:none;max-width:420px;margin:0 auto}
+.story-figure figcaption{font-size:14px;color:var(--mute);margin:10px 0 0;max-width:70ch}
+@media (max-width:620px){
+  .story-figure{padding:12px}
+  .story-figure .flow-wide{display:none}
+  .story-figure .flow-tall{display:block}
+}
 @media (max-width:520px){
   h1{margin-top:20px}
   .team{grid-template-columns:minmax(0,1fr)}
@@ -128,6 +138,90 @@ p{max-width:64ch;margin:0 0 12px}
     <li><strong>A person decides.</strong> The owner approves before anything ships, and a change goes live only once its required automated checks pass.</li>
     <li><strong>Claims are checked.</strong> Replies are scanned for overstatement: nothing may claim to have read a live customer system.</li>
   </ol>
+    <figure class="story-figure" id="fig-release">
+        <svg class="flow-wide" viewBox="0 0 960 193" role="img" aria-label="The delivery and release pipeline: builders work in parallel, two reviewers check each change, one release tool ships it, and a live gate must pass before a feature is switched on." aria-labelledby="fig-release-wide-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="fig-release-wide-title">The delivery and release pipeline: builders work in parallel, two reviewers check each change, one release tool ships it, and a live gate must pass before a feature is switched on.</title>
+        <defs><marker id="fig-release-wide-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--mute)"/></marker></defs>
+
+        <text x="20" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">1 · BUILD</text>
+        <rect x="20" y="38" width="157" height="141" rx="6" style="fill:var(--soft);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(36.0 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 7 h14 M3 14 h18 M3 21 h11"/><circle cx="21" cy="7" r="3"/><circle cx="24.5" cy="14" r="0.1"/><circle cx="18" cy="21" r="3"/></g>
+        <text x="36" y="106" style="font:600 14px var(--ui);fill:var(--ink)">Parallel builders</text>
+        <text x="36" y="128" style="font:500 12px var(--ui);fill:var(--mute)">each change on its</text>
+        <text x="36" y="145" style="font:500 12px var(--ui);fill:var(--mute)">own branch, shipped</text>
+        <text x="36" y="162" style="font:500 12px var(--ui);fill:var(--mute)">switched off</text>
+        <path d="M180 108 L207 108" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-release-wide-arrow)"/>
+        <text x="211" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">2 · REVIEW</text>
+        <rect x="211" y="38" width="157" height="141" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(226.8 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><circle cx="8" cy="12" r="5"/><circle cx="20" cy="12" r="5"/><path d="M5.8 12 l1.6 1.6 l3 -3.2 M17.8 12 l1.6 1.6 l3 -3.2"/><path d="M5 23 h18"/></g>
+        <text x="227" y="106" style="font:600 14px var(--ui);fill:var(--ink)">Two reviewers</text>
+        <text x="227" y="128" style="font:500 12px var(--ui);fill:var(--mute)">one checks the exact</text>
+        <text x="227" y="145" style="font:500 12px var(--ui);fill:var(--mute)">version; one</text>
+        <text x="227" y="162" style="font:500 12px var(--ui);fill:var(--mute)">challenges the design</text>
+        <path d="M371 108 L398 108" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-release-wide-arrow)"/>
+        <text x="402" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">3 · RELEASE</text>
+        <rect x="402" y="38" width="157" height="141" rx="6" style="fill:var(--paper);stroke:var(--accent);stroke-width:1.5"/>
+        <g transform="translate(417.6 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 25 v-22 h14 v22 M4 25 h20"/><path d="M17 14 h.1"/></g>
+        <text x="418" y="106" style="font:600 14px var(--ui);fill:var(--ink)">One release tool</text>
+        <text x="418" y="128" style="font:500 12px var(--ui);fill:var(--mute)">checks green, up to</text>
+        <text x="418" y="145" style="font:500 12px var(--ui);fill:var(--mute)">date, no call live, a</text>
+        <text x="418" y="162" style="font:500 12px var(--ui);fill:var(--mute)">rollback snapshot</text>
+        <path d="M561 108 L588 108" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-release-wide-arrow)"/>
+        <text x="592" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">4 · LIVE GATE</text>
+        <rect x="592" y="38" width="157" height="141" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(608.4000000000001 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M6 25 v-22"/><path d="M6 4 h16 l-4 5 l4 5 h-16"/></g>
+        <text x="608" y="106" style="font:600 14px var(--ui);fill:var(--ink)">Proved on calls</text>
+        <text x="608" y="128" style="font:500 12px var(--ui);fill:var(--mute)">rehearsal calls</text>
+        <text x="608" y="145" style="font:500 12px var(--ui);fill:var(--mute)">scored in a row, then</text>
+        <text x="608" y="162" style="font:500 12px var(--ui);fill:var(--mute)">the founder&#x27;s test</text>
+        <path d="M752 108 L779 108" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-release-wide-arrow)"/>
+        <text x="783" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">5 · ON</text>
+        <rect x="783" y="38" width="157" height="141" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5;stroke-dasharray:5 4"/>
+        <g transform="translate(799.2 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14 3 v10"/><path d="M8 7 a9 9 0 1 0 12 0"/></g>
+        <text x="799" y="106" style="font:600 14px var(--ui);fill:var(--ink)">Switched on</text>
+        <text x="799" y="128" style="font:500 12px var(--ui);fill:var(--mute)">only with a</text>
+        <text x="799" y="145" style="font:500 12px var(--ui);fill:var(--mute)">person&#x27;s yes</text>
+        </svg>
+        <svg class="flow-tall" viewBox="0 0 340 663" role="img" aria-label="The delivery and release pipeline: builders work in parallel, two reviewers check each change, one release tool ships it, and a live gate must pass before a feature is switched on." aria-labelledby="fig-release-tall-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="fig-release-tall-title">The delivery and release pipeline: builders work in parallel, two reviewers check each change, one release tool ships it, and a live gate must pass before a feature is switched on.</title>
+        <defs><marker id="fig-release-tall-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--mute)"/></marker></defs>
+
+        <text x="20" y="22" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">1 · BUILD</text>
+        <rect x="20" y="32" width="300" height="91" rx="6" style="fill:var(--soft);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(34 48) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 7 h14 M3 14 h18 M3 21 h11"/><circle cx="21" cy="7" r="3"/><circle cx="24.5" cy="14" r="0.1"/><circle cx="18" cy="21" r="3"/></g>
+        <text x="76" y="62" style="font:600 15px var(--ui);fill:var(--ink)">Parallel builders</text>
+        <text x="76" y="83" style="font:500 13px var(--ui);fill:var(--mute)">each change on its own branch,</text>
+        <text x="76" y="101" style="font:500 13px var(--ui);fill:var(--mute)">shipped switched off</text>
+        <path d="M170 126 L170 142" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-release-tall-arrow)"/>
+        <text x="20" y="159" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">2 · REVIEW</text>
+        <rect x="20" y="169" width="300" height="91" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(34 185) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><circle cx="8" cy="12" r="5"/><circle cx="20" cy="12" r="5"/><path d="M5.8 12 l1.6 1.6 l3 -3.2 M17.8 12 l1.6 1.6 l3 -3.2"/><path d="M5 23 h18"/></g>
+        <text x="76" y="199" style="font:600 15px var(--ui);fill:var(--ink)">Two reviewers</text>
+        <text x="76" y="220" style="font:500 13px var(--ui);fill:var(--mute)">one checks the exact version;</text>
+        <text x="76" y="238" style="font:500 13px var(--ui);fill:var(--mute)">one challenges the design</text>
+        <path d="M170 263 L170 279" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-release-tall-arrow)"/>
+        <text x="20" y="296" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">3 · RELEASE</text>
+        <rect x="20" y="306" width="300" height="91" rx="6" style="fill:var(--paper);stroke:var(--accent);stroke-width:1.5"/>
+        <g transform="translate(34 322) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 25 v-22 h14 v22 M4 25 h20"/><path d="M17 14 h.1"/></g>
+        <text x="76" y="336" style="font:600 15px var(--ui);fill:var(--ink)">One release tool</text>
+        <text x="76" y="357" style="font:500 13px var(--ui);fill:var(--mute)">checks green, up to date, no call</text>
+        <text x="76" y="375" style="font:500 13px var(--ui);fill:var(--mute)">live, a rollback snapshot kept</text>
+        <path d="M170 400 L170 416" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-release-tall-arrow)"/>
+        <text x="20" y="433" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">4 · LIVE GATE</text>
+        <rect x="20" y="443" width="300" height="91" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(34 459) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M6 25 v-22"/><path d="M6 4 h16 l-4 5 l4 5 h-16"/></g>
+        <text x="76" y="473" style="font:600 15px var(--ui);fill:var(--ink)">Proved on real calls</text>
+        <text x="76" y="494" style="font:500 13px var(--ui);fill:var(--mute)">rehearsal calls scored in a row,</text>
+        <text x="76" y="512" style="font:500 13px var(--ui);fill:var(--mute)">then the founder&#x27;s own test</text>
+        <path d="M170 537 L170 553" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-release-tall-arrow)"/>
+        <text x="20" y="570" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">5 · ON</text>
+        <rect x="20" y="580" width="300" height="73" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5;stroke-dasharray:5 4"/>
+        <g transform="translate(34 596) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14 3 v10"/><path d="M8 7 a9 9 0 1 0 12 0"/></g>
+        <text x="76" y="610" style="font:600 15px var(--ui);fill:var(--ink)">Switched on</text>
+        <text x="76" y="631" style="font:500 13px var(--ui);fill:var(--mute)">only with a person&#x27;s yes</text>
+        </svg>
+      <figcaption>The author is not the reviewer, and nothing merges or deploys except through the one release tool. A feature that has not passed its live gate stays switched off, which is where One Mind for Rigel is today.</figcaption>
+    </figure>
 
   <h2>How it is built</h2>
   <p>The public site is static. Simple requests are answered locally; harder questions go to a separate reception service. Credentials are kept off these pages. The pipeline desk at <a href="/org/">/org/</a> is a dated snapshot of a development workspace of our own, not a live customer org.</p>

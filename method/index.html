@@ -65,7 +65,7 @@ h1{max-width:24ch}
 .cd-dl{margin:0;display:flex;flex-direction:column;gap:7px}
 .cd-row{display:grid;grid-template-columns:11em minmax(0,1fr);gap:10px;align-items:baseline}
 .cd-dl dt{color:var(--mute);font-weight:500;font-size:13px}
-.cd-dl dd{margin:0;color:var(--ink);font-size:15px}
+.cd-dl dd{margin:0;color:var(--ink);font-size:16px}
 .cd-pick{appearance:none;display:inline-block;margin-top:12px;background:transparent;
   border:1px solid currentColor;border-radius:3px;padding:10px 12px;min-height:44px;min-width:44px;cursor:pointer;font:600 12px/1 ui-monospace,Menlo,monospace;
   letter-spacing:.06em;text-transform:uppercase;color:#0A66C2}
@@ -131,6 +131,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
 .tl p{margin:0;font-size:16px;max-width:62ch;overflow-wrap:anywhere}
 .tl-refs{margin:4px 0 0 !important;font:500 13px/1.6 var(--ui);display:flex;flex-wrap:wrap;gap:0 12px}
 .tl-more{font-size:16px;max-width:62ch}
+.om-sub{font-family:var(--display);font-size:18px;font-weight:600;color:var(--ink);margin:20px 0 6px}
+.om-status td:first-child{width:34%;padding-right:12px;color:var(--ink);font-weight:600}
+@media (max-width:620px){.om-status td{display:block;width:auto !important;padding-right:0}
+  .om-status td:first-child{border-bottom:none;padding-bottom:0}.om-status td+td{padding-top:2px}}
 @media (max-width:620px){.tl li{grid-template-columns:minmax(0,1fr);gap:2px}}
 
 /* Lab notes: present and readable, folded under one summary. */
@@ -336,6 +340,221 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
     </div>
   </section>
 
+  <section id="one-mind" aria-labelledby="one-mind-heading">
+    <h2 class="sec" id="one-mind-heading">How Rigel works on a call, today and next</h2>
+    <p class="lede">Today Rigel is one voice with a shared Salesforce screen. Next is One
+    Mind: one mind behind that voice, with two thinking lanes and a memory that grows.
+    Every One Mind part below is built and switched off on live calls until the
+    founder&rsquo;s own full test.</p>
+    <figure class="story-figure" id="fig-one-mind">
+        <svg class="flow-wide" viewBox="0 0 960 430" role="img" aria-label="One Mind for Rigel at a glance: a voice that hears and speaks, one mind with two thinking lanes, hands on his own screen, and a curated memory of click recipes, sourced knowledge and experience. The voice and the shared screen are live; the rest is built and switched off." aria-labelledby="fig-one-mind-wide-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="fig-one-mind-wide-title">One Mind for Rigel at a glance: a voice that hears and speaks, one mind with two thinking lanes, hands on his own screen, and a curated memory of click recipes, sourced knowledge and experience. The voice and the shared screen are live; the rest is built and switched off.</title>
+        <defs><marker id="fig-one-mind-wide-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--mute)"/></marker></defs>
+
+        <text x="20" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">THE VOICE</text>
+        <rect x="20" y="38" width="210" height="170" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(36 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11 v6 M9 7 v14 M14 3 v22 M19 8 v12 M24 11 v6"/></g>
+        <rect x="174" y="52" width="44" height="22" rx="11" style="fill:var(--accent)"/><text x="196" y="67" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--paper)">LIVE</text>
+        <text x="36" y="108" style="font:600 14px var(--ui);fill:var(--ink)">Hears and speaks</text>
+        <text x="36" y="130" style="font:500 12px var(--ui);fill:var(--mute)">one voice on the call:</text>
+        <text x="36" y="147" style="font:500 12px var(--ui);fill:var(--mute)">you can interrupt, and</text>
+        <text x="36" y="164" style="font:500 12px var(--ui);fill:var(--mute)">Stop stops him</text>
+        <text x="276" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">THE MIND</text>
+        <rect x="276" y="38" width="408" height="170" rx="6" style="fill:var(--soft);stroke:var(--accent);stroke-width:1.5"/>
+        <rect x="580" y="52" width="92" height="22" rx="11" style="fill:var(--paper);stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 3"/><text x="626" y="67" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--mute)">BUILT · OFF</text>
+        <text x="292" y="68" style="font:600 14px var(--ui);fill:var(--ink)">Decides what to say, show and click</text>
+        <rect x="292" y="86" width="376" height="46" rx="23" style="fill:var(--paper);stroke:var(--accent);stroke-width:1.5"/>
+        <circle cx="315" cy="109" r="7" style="fill:var(--accent);stroke:var(--accent);stroke-width:2"/>
+        <text x="332" y="106" style="font:600 14px var(--ui);fill:var(--ink)">Fast reply</text>
+        <text x="332" y="123" style="font:500 12px var(--ui);fill:var(--mute)">a click, a yes, a step he already knows</text>
+        <rect x="292" y="142" width="376" height="46" rx="23" style="fill:var(--paper);stroke:var(--accent);stroke-width:1.5"/>
+        <circle cx="315" cy="165" r="7" style="fill:var(--paper);stroke:var(--accent);stroke-width:2"/>
+        <text x="332" y="162" style="font:600 14px var(--ui);fill:var(--ink)">Think-ahead</text>
+        <text x="332" y="179" style="font:500 12px var(--ui);fill:var(--mute)">a deeper think while he is still speaking</text>
+        <text x="730" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">THE HANDS</text>
+        <rect x="730" y="38" width="210" height="170" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(746 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 4 h22 v15 h-22 z M10 24 h8 M14 19 v5"/><path d="M12 8 l6 5 l-3.5 .6 l-1.6 3.2 z"/></g>
+        <rect x="884" y="52" width="44" height="22" rx="11" style="fill:var(--accent)"/><text x="906" y="67" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--paper)">LIVE</text>
+        <text x="746" y="108" style="font:600 14px var(--ui);fill:var(--ink)">Drives his own screen</text>
+        <text x="746" y="130" style="font:500 12px var(--ui);fill:var(--mute)">next: standard Salesforce</text>
+        <text x="746" y="147" style="font:500 12px var(--ui);fill:var(--mute)">narration while he clicks,</text>
+        <text x="746" y="164" style="font:500 12px var(--ui);fill:var(--mute)">and verified click recipes</text>
+        <path d="M233 123 L273 123" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-start="url(#fig-one-mind-wide-arrow)" marker-end="url(#fig-one-mind-wide-arrow)"/>
+        <path d="M687 123 L727 123" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-start="url(#fig-one-mind-wide-arrow)" marker-end="url(#fig-one-mind-wide-arrow)"/>
+        <path d="M480 211 L480 257" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-start="url(#fig-one-mind-wide-arrow)" marker-end="url(#fig-one-mind-wide-arrow)"/>
+        <text x="20" y="250" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">THE MEMORY · CURATED, NEVER RAW GUEST WORDS</text>
+        <rect x="20" y="262" width="920" height="150" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <rect x="836" y="274" width="92" height="22" rx="11" style="fill:var(--paper);stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 3"/><text x="882" y="289" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--mute)">BUILT · OFF</text>
+        <rect x="36" y="304" width="288" height="94" rx="6" style="fill:var(--soft);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(50 318) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14 3 l10 3.5 v7.5 c0 6.5 -4.2 10 -10 12 c-5.8 -2 -10 -5.5 -10 -12 v-7.5 z"/><path d="M9.5 14 l3.5 3.5 l6 -7"/></g>
+        <text x="90" y="330" style="font:600 14px var(--ui);fill:var(--ink)">Click recipes</text>
+        <text x="90" y="352" style="font:500 12px var(--ui);fill:var(--mute)">how to reach a page, checked</text>
+        <text x="90" y="369" style="font:500 12px var(--ui);fill:var(--mute)">step by step before reuse</text>
+        <rect x="336" y="304" width="288" height="94" rx="6" style="fill:var(--soft);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(350 318) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="8"/><path d="M18 18 l7 7"/></g>
+        <text x="390" y="330" style="font:600 14px var(--ui);fill:var(--ink)">Knowledge</text>
+        <text x="390" y="352" style="font:500 12px var(--ui);fill:var(--mute)">Salesforce screen terms and</text>
+        <text x="390" y="369" style="font:500 12px var(--ui);fill:var(--mute)">facts, each with a source</text>
+        <rect x="636" y="304" width="288" height="94" rx="6" style="fill:var(--soft);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(650 318) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 14 a10 10 0 1 1 3 7.1"/><path d="M3 22 l4.2 -1 l-1.2 -4.2"/><path d="M12 9.5 v9 l7 -4.5 z"/></g>
+        <text x="690" y="330" style="font:600 14px var(--ui);fill:var(--ink)">Experience</text>
+        <text x="690" y="352" style="font:500 12px var(--ui);fill:var(--mute)">lessons after each call,</text>
+        <text x="690" y="369" style="font:500 12px var(--ui);fill:var(--mute)">approved before reuse</text>
+        </svg>
+        <svg class="flow-tall" viewBox="0 0 340 902" role="img" aria-label="One Mind for Rigel at a glance: a voice that hears and speaks, one mind with two thinking lanes, hands on his own screen, and a curated memory of click recipes, sourced knowledge and experience. The voice and the shared screen are live; the rest is built and switched off." aria-labelledby="fig-one-mind-tall-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="fig-one-mind-tall-title">One Mind for Rigel at a glance: a voice that hears and speaks, one mind with two thinking lanes, hands on his own screen, and a curated memory of click recipes, sourced knowledge and experience. The voice and the shared screen are live; the rest is built and switched off.</title>
+        <defs><marker id="fig-one-mind-tall-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--mute)"/></marker></defs>
+
+        <text x="20" y="22" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">THE VOICE</text>
+        <rect x="20" y="32" width="300" height="92" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(34 48) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11 v6 M9 7 v14 M14 3 v22 M19 8 v12 M24 11 v6"/></g>
+        <rect x="264" y="42" width="44" height="22" rx="11" style="fill:var(--accent)"/><text x="286" y="57" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--paper)">LIVE</text>
+        <text x="76" y="62" style="font:600 15px var(--ui);fill:var(--ink)">Hears and speaks</text>
+        <text x="76" y="84" style="font:500 13px var(--ui);fill:var(--mute)">one voice on the call: you can</text>
+        <text x="76" y="102" style="font:500 13px var(--ui);fill:var(--mute)">interrupt, and Stop stops him</text>
+        <path d="M170 128 L170 150" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-start="url(#fig-one-mind-tall-arrow)" marker-end="url(#fig-one-mind-tall-arrow)"/>
+        <text x="20" y="170" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">THE MIND</text>
+        <rect x="20" y="180" width="300" height="212" rx="6" style="fill:var(--soft);stroke:var(--accent);stroke-width:1.5"/>
+        <rect x="216" y="190" width="92" height="22" rx="11" style="fill:var(--paper);stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 3"/><text x="262" y="205" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--mute)">BUILT · OFF</text>
+        <text x="34" y="234" style="font:600 15px var(--ui);fill:var(--ink)">Decides what to say, show</text>
+        <text x="34" y="255" style="font:600 15px var(--ui);fill:var(--ink)">and click</text>
+        <rect x="34" y="270" width="272" height="48" rx="24" style="fill:var(--paper);stroke:var(--accent);stroke-width:1.5"/>
+        <circle cx="56" cy="294" r="7" style="fill:var(--accent);stroke:var(--accent);stroke-width:2"/>
+        <text x="72" y="290" style="font:600 15px var(--ui);fill:var(--ink)">Fast reply</text>
+        <text x="72" y="308" style="font:500 13px var(--ui);fill:var(--mute)">a click, a yes, a known step</text>
+        <rect x="34" y="328" width="272" height="48" rx="24" style="fill:var(--paper);stroke:var(--accent);stroke-width:1.5"/>
+        <circle cx="56" cy="352" r="7" style="fill:var(--paper);stroke:var(--accent);stroke-width:2"/>
+        <text x="72" y="348" style="font:600 15px var(--ui);fill:var(--ink)">Think-ahead</text>
+        <text x="72" y="366" style="font:500 13px var(--ui);fill:var(--mute)">a deeper think while he speaks</text>
+        <path d="M170 396 L170 418" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-start="url(#fig-one-mind-tall-arrow)" marker-end="url(#fig-one-mind-tall-arrow)"/>
+        <text x="20" y="438" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">THE HANDS</text>
+        <rect x="20" y="448" width="300" height="110" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(34 464) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 4 h22 v15 h-22 z M10 24 h8 M14 19 v5"/><path d="M12 8 l6 5 l-3.5 .6 l-1.6 3.2 z"/></g>
+        <rect x="264" y="458" width="44" height="22" rx="11" style="fill:var(--accent)"/><text x="286" y="473" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--paper)">LIVE</text>
+        <text x="76" y="478" style="font:600 15px var(--ui);fill:var(--ink)">Drives his own screen</text>
+        <text x="76" y="500" style="font:500 13px var(--ui);fill:var(--mute)">next: standard Salesforce</text>
+        <text x="76" y="518" style="font:500 13px var(--ui);fill:var(--mute)">narration while he clicks, and</text>
+        <text x="76" y="536" style="font:500 13px var(--ui);fill:var(--mute)">verified click recipes</text>
+        <text x="20" y="588" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">THE MEMORY · CURATED</text>
+        <rect x="20" y="598" width="300" height="294" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <rect x="216" y="608" width="92" height="22" rx="11" style="fill:var(--paper);stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 3"/><text x="262" y="623" text-anchor="middle" style="font:700 11px var(--ui);letter-spacing:.06em;fill:var(--mute)">BUILT · OFF</text>
+        <rect x="34" y="640" width="272" height="74" rx="6" style="fill:var(--soft);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(44 654) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14 3 l10 3.5 v7.5 c0 6.5 -4.2 10 -10 12 c-5.8 -2 -10 -5.5 -10 -12 v-7.5 z"/><path d="M9.5 14 l3.5 3.5 l6 -7"/></g>
+        <text x="84" y="663" style="font:600 15px var(--ui);fill:var(--ink)">Click recipes</text>
+        <text x="84" y="682" style="font:500 13px var(--ui);fill:var(--mute)">how to reach a page, checked</text>
+        <text x="84" y="700" style="font:500 13px var(--ui);fill:var(--mute)">step by step before reuse</text>
+        <rect x="34" y="722" width="272" height="74" rx="6" style="fill:var(--soft);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(44 736) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="8"/><path d="M18 18 l7 7"/></g>
+        <text x="84" y="745" style="font:600 15px var(--ui);fill:var(--ink)">Knowledge</text>
+        <text x="84" y="764" style="font:500 13px var(--ui);fill:var(--mute)">Salesforce screen terms and</text>
+        <text x="84" y="782" style="font:500 13px var(--ui);fill:var(--mute)">facts, each with a source</text>
+        <rect x="34" y="804" width="272" height="74" rx="6" style="fill:var(--soft);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(44 818) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 14 a10 10 0 1 1 3 7.1"/><path d="M3 22 l4.2 -1 l-1.2 -4.2"/><path d="M12 9.5 v9 l7 -4.5 z"/></g>
+        <text x="84" y="827" style="font:600 15px var(--ui);fill:var(--ink)">Experience</text>
+        <text x="84" y="846" style="font:500 13px var(--ui);fill:var(--mute)">lessons after each call,</text>
+        <text x="84" y="864" style="font:500 13px var(--ui);fill:var(--mute)">approved before reuse</text>
+        </svg>
+      <figcaption>The voice and the shared screen are live today. The mind, its two lanes and the three memories are built and switched off on live calls until the founder&rsquo;s own full test.</figcaption>
+    </figure>
+    <div class="tablewrap wide">
+      <table class="ledger om-status">
+        <caption>Each part, and where it stands on 28 Nov 2026</caption>
+        <tbody>
+          <tr><td>Rigel, one voice on the call</td><td>Live. A voiced AI solution consultant runs discovery on your business problem, one question at a time.</td></tr>
+          <tr><td>The shared Salesforce screen</td><td>Live. He drives a Salesforce screen you can see. Clicks are free; a save waits for a clear yes.</td></tr>
+          <tr><td>The live sketch and the draft proposal</td><td>Live. He sketches the solution during the call. A one-page draft proposal with estimates follows, approved by the founder before it is sent.</td></tr>
+          <tr><td>One mind, two thinking lanes</td><td>Built, switched off. A fast reply for a click, a yes or a step he already knows, and a deeper think-ahead that prepares the next answer while he is still speaking.</td></tr>
+          <tr><td>A growing, sourced knowledge base</td><td>Built, switched off. Salesforce screen terms and facts, each kept with its source. A chief-of-staff agent curates it; nothing is reused before it is approved.</td></tr>
+          <tr><td>Standard Salesforce narration</td><td>Built, switched off. While he clicks, he names what is on screen in Salesforce&rsquo;s own terms.</td></tr>
+          <tr><td>Verified click recipes</td><td>Built, switched off. A path through the screen is checked step by step before it is reused, and a recipe stops before any save.</td></tr>
+          <tr><td>A learning loop after each call</td><td>Built, switched off. Lessons are proposed and scored after a call, then approved by the chief-of-staff agent. Rigel does not write his own rules.</td></tr>
+          <tr><td>A calm two-line board</td><td>Built, switched off. Each section of the on-screen board keeps to two short lines.</td></tr>
+          <tr><td>A scorecard</td><td>Built, switched off. Quality is measured before and after: answer quality, whether each spoken screen claim is backed by a verified click, clicks that land first time, and silence that was not announced.</td></tr>
+          <tr><td>Solo guest demos</td><td>Switched off on live calls. An invited demo without the founder in the room is in testing: no saves, and none of the host&rsquo;s context.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="om-sub">How the knowledge base grows</h3>
+    <p class="lede">Rigel does not decide what he knows. A fact is found with its source,
+    held, checked by a separate agent, and only then used.</p>
+    <figure class="story-figure" id="fig-knowledge">
+        <svg class="flow-wide" viewBox="0 0 960 240" role="img" aria-label="The knowledge-base curation loop, in testing: a fact is found with its source, staged, approved by a chief-of-staff agent, and only then used on a later call." aria-labelledby="fig-knowledge-wide-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="fig-knowledge-wide-title">The knowledge-base curation loop, in testing: a fact is found with its source, staged, approved by a chief-of-staff agent, and only then used on a later call.</title>
+        <defs><marker id="fig-knowledge-wide-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--mute)"/></marker></defs>
+
+        <text x="20" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">1 · FOUND</text>
+        <rect x="20" y="38" width="204" height="144" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(36.0 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="8"/><path d="M18 18 l7 7"/></g>
+        <text x="36" y="106" style="font:600 14px var(--ui);fill:var(--ink)">A fact, with its source</text>
+        <text x="36" y="128" style="font:500 12px var(--ui);fill:var(--mute)">looked up on a real question:</text>
+        <text x="36" y="145" style="font:500 12px var(--ui);fill:var(--mute)">publisher and date attached</text>
+        <path d="M228 110 L254 110" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-knowledge-wide-arrow)"/>
+        <text x="258" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">2 · STAGED</text>
+        <rect x="258" y="38" width="204" height="144" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5;stroke-dasharray:5 4"/>
+        <g transform="translate(274.5 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 15 l4 -10 h14 l4 10 v8 h-22 z"/><path d="M3 15 h6 l2 3 h6 l2 -3 h6"/></g>
+        <text x="274" y="106" style="font:600 14px var(--ui);fill:var(--ink)">Held, not reused</text>
+        <text x="274" y="128" style="font:500 12px var(--ui);fill:var(--mute)">it waits in a queue; nothing</text>
+        <text x="274" y="145" style="font:500 12px var(--ui);fill:var(--mute)">unreviewed is repeated</text>
+        <path d="M466 110 L493 110" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-knowledge-wide-arrow)"/>
+        <text x="497" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">3 · APPROVED</text>
+        <rect x="497" y="38" width="204" height="144" rx="6" style="fill:var(--paper);stroke:var(--accent);stroke-width:1.5"/>
+        <g transform="translate(513.0 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><circle cx="14" cy="14" r="11"/><path d="M8.5 14.5 l4 4 l7 -8.5"/></g>
+        <text x="513" y="106" style="font:600 14px var(--ui);fill:var(--ink)">Checked by the</text>
+        <text x="513" y="126" style="font:600 14px var(--ui);fill:var(--ink)">chief of staff</text>
+        <text x="513" y="148" style="font:500 12px var(--ui);fill:var(--mute)">a separate agent curates;</text>
+        <text x="513" y="165" style="font:500 12px var(--ui);fill:var(--mute)">Rigel never approves his own</text>
+        <path d="M704 110 L732 110" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-knowledge-wide-arrow)"/>
+        <text x="736" y="24" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">4 · USED</text>
+        <rect x="736" y="38" width="204" height="144" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(751.5 52) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 14 a10 10 0 1 1 3 7.1"/><path d="M3 22 l4.2 -1 l-1.2 -4.2"/><path d="M12 9.5 v9 l7 -4.5 z"/></g>
+        <text x="752" y="106" style="font:600 14px var(--ui);fill:var(--ink)">Said with its source</text>
+        <text x="752" y="128" style="font:500 12px var(--ui);fill:var(--mute)">on a later call, in standard</text>
+        <text x="752" y="145" style="font:500 12px var(--ui);fill:var(--mute)">Salesforce terms</text>
+        <path d="M838 182 V208 H122 V186" style="fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 4" marker-end="url(#fig-knowledge-wide-arrow)"/>
+        <text x="480" y="228" text-anchor="middle" style="font:500 12px var(--ui);fill:var(--mute)">each call can add to it: the knowledge base grows</text>
+        </svg>
+        <svg class="flow-tall" viewBox="0 0 340 602" role="img" aria-label="The knowledge-base curation loop, in testing: a fact is found with its source, staged, approved by a chief-of-staff agent, and only then used on a later call." aria-labelledby="fig-knowledge-tall-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="fig-knowledge-tall-title">The knowledge-base curation loop, in testing: a fact is found with its source, staged, approved by a chief-of-staff agent, and only then used on a later call.</title>
+        <defs><marker id="fig-knowledge-tall-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--mute)"/></marker></defs>
+
+        <text x="20" y="22" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">1 · FOUND</text>
+        <rect x="20" y="32" width="300" height="91" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(34 48) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="8"/><path d="M18 18 l7 7"/></g>
+        <text x="76" y="62" style="font:600 15px var(--ui);fill:var(--ink)">A fact, with its source</text>
+        <text x="76" y="83" style="font:500 13px var(--ui);fill:var(--mute)">looked up on a real question,</text>
+        <text x="76" y="101" style="font:500 13px var(--ui);fill:var(--mute)">publisher and date attached</text>
+        <path d="M170 126 L170 142" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-knowledge-tall-arrow)"/>
+        <text x="20" y="159" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">2 · STAGED</text>
+        <rect x="20" y="169" width="300" height="91" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5;stroke-dasharray:5 4"/>
+        <g transform="translate(34 185) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 15 l4 -10 h14 l4 10 v8 h-22 z"/><path d="M3 15 h6 l2 3 h6 l2 -3 h6"/></g>
+        <text x="76" y="199" style="font:600 15px var(--ui);fill:var(--ink)">Held, not reused</text>
+        <text x="76" y="220" style="font:500 13px var(--ui);fill:var(--mute)">it waits in a queue; nothing</text>
+        <text x="76" y="238" style="font:500 13px var(--ui);fill:var(--mute)">unreviewed is repeated</text>
+        <path d="M170 263 L170 279" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-knowledge-tall-arrow)"/>
+        <text x="20" y="296" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">3 · APPROVED</text>
+        <rect x="20" y="306" width="300" height="91" rx="6" style="fill:var(--paper);stroke:var(--accent);stroke-width:1.5"/>
+        <g transform="translate(34 322) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><circle cx="14" cy="14" r="11"/><path d="M8.5 14.5 l4 4 l7 -8.5"/></g>
+        <text x="76" y="336" style="font:600 15px var(--ui);fill:var(--ink)">Checked by the chief of staff</text>
+        <text x="76" y="357" style="font:500 13px var(--ui);fill:var(--mute)">a separate agent curates; Rigel</text>
+        <text x="76" y="375" style="font:500 13px var(--ui);fill:var(--mute)">never approves his own</text>
+        <path d="M170 400 L170 416" style="fill:none;stroke:var(--mute);stroke-width:1.5" marker-end="url(#fig-knowledge-tall-arrow)"/>
+        <text x="20" y="433" style="font:600 12px var(--ui);letter-spacing:.06em;fill:var(--mute)">4 · USED</text>
+        <rect x="20" y="443" width="300" height="91" rx="6" style="fill:var(--paper);stroke:var(--rule);stroke-width:1.5"/>
+        <g transform="translate(34 459) scale(1.0)" style="fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 14 a10 10 0 1 1 3 7.1"/><path d="M3 22 l4.2 -1 l-1.2 -4.2"/><path d="M12 9.5 v9 l7 -4.5 z"/></g>
+        <text x="76" y="473" style="font:600 15px var(--ui);fill:var(--ink)">Said with its source</text>
+        <text x="76" y="494" style="font:500 13px var(--ui);fill:var(--mute)">on a later call, in standard</text>
+        <text x="76" y="512" style="font:500 13px var(--ui);fill:var(--mute)">Salesforce terms</text>
+        <path d="M170 537 L170 553" style="fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 4" marker-end="url(#fig-knowledge-tall-arrow)"/>
+        <rect x="20" y="558" width="300" height="34" rx="17" style="fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 4"/>
+        <text x="170" y="580" text-anchor="middle" style="font:500 13px var(--ui);fill:var(--mute)">each call can add to it</text>
+        </svg>
+      <figcaption>Built and switched off on live calls until the founder&rsquo;s own full test. Lessons from each call and click recipes follow the same path: proposed, checked, then reused. Public facts and screen terms only; no guest words are kept.</figcaption>
+    </figure>
+    <p class="tl-more">The call itself, and its safety rules, are drawn on the
+    <a href="/demo/">live demo</a> page. How a change reaches a live call is drawn on
+    <a href="/agents/#fig-release">the team</a> page.</p>
+  </section>
+
   <section id="timeline" aria-labelledby="timeline-heading">
     <h2 class="sec" id="timeline-heading">What was built, August to November 2026</h2>
     <p class="lede">Each entry below is taken from a dated record: the project&rsquo;s
@@ -391,7 +610,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-off
         <p>The guest page for an invited demo asks you to say hello to Rigel, asks whether the demo may be recorded, and requests the microphone inside the Join press. Solo guest demos stay switched off on live calls while it is tested. A demo booked from the live-demo page is still hosted by the founder.</p>
         <p class="tl-refs"><a href="https://github.com/sfdc-24/sfdc24-site/pull/416" aria-label="Pull request 416">#416</a> <a href="https://github.com/sfdc-24/sfdc24-site/pull/417" aria-label="Pull request 417">#417</a></p></div></li>
       <li><time datetime="2026-11-28">28 Nov</time><div><h3>One Mind for Rigel, built and switched off</h3>
-        <p>A scorecard, Rigel owning his own screen, two thinking lanes, Salesforce narration in standard terms, a growing knowledge base, a learning loop and verified click recipes are merged, each switched off on live calls. The founder&rsquo;s full test is Sun 29 Nov.</p></div></li>
+        <p>One mind with two thinking lanes, a growing, sourced knowledge base curated by a chief-of-staff agent, standard Salesforce narration, verified click recipes, a learning loop after each call, a calm two-line board and a scorecard are merged, each switched off on live calls. <a href="#one-mind">How it works</a>.</p></div></li>
     </ol>
     <div class="tablewrap">
       <table class="ledger">
