@@ -80,13 +80,32 @@ def classify(paths: list[str]) -> tuple[list[str], list[str]]:
     return publish, problems
 
 
+def links(paths: list[str]) -> list[str]:
+    """Paths that are a symbolic link in git (mode 120000) or on disk, or sit under a linked folder. A link could
+    point outside the allowlist, so none is ever published."""
+    out = subprocess.run(["git", "ls-files", "-s", "-z"], cwd=ROOT, capture_output=True, check=True).stdout
+    linked = {e.split("\t", 1)[1] for e in out.decode("utf-8").split("\0") if e.startswith("120000 ")}
+    found = []
+    for rel in paths:
+        parts = rel.split("/")
+        on_disk = any(os.path.islink(os.path.join(ROOT, *parts[:i + 1])) for i in range(len(parts)))
+        if rel in linked or on_disk:
+            found.append(rel)
+    return found
+
+
 def build(out: str, files: list[str]) -> None:
     if os.path.exists(out):
         shutil.rmtree(out)
+    real_root = os.path.realpath(ROOT)
     for rel in files:
+        src = os.path.join(ROOT, *rel.split("/"))
+        # Never follow a link: the path was allowlisted, not what a link might point at.
+        if os.path.islink(src) or os.path.realpath(src) != os.path.join(real_root, *rel.split("/")):
+            raise SystemExit("STOP: %s is a link or resolves outside its own path; links are never published" % rel)
         dest = os.path.join(out, *rel.split("/"))
         os.makedirs(os.path.dirname(dest), exist_ok=True)
-        shutil.copyfile(os.path.join(ROOT, *rel.split("/")), dest)
+        shutil.copyfile(src, dest, follow_symlinks=False)
 
 
 def main() -> int:
@@ -95,6 +114,7 @@ def main() -> int:
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     files, problems = classify(tracked())
+    problems += ["%s is a symbolic link; links are never published" % rel for rel in links(files)]
     for p in problems:
         print("STOP: " + p)
     if problems:

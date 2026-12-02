@@ -37,6 +37,15 @@ class PublishAllowlist(unittest.TestCase):
         for rel in (f for f in self.files if "/" in f):
             self.assertIn(os.path.splitext(rel)[1].lower(), bp.WEB_TYPES, rel)
 
+    def test_no_published_file_is_a_link(self):
+        self.assertEqual(bp.links(self.files), [])
+
+    def test_a_tracked_symlink_is_refused(self):
+        from unittest import mock
+        listing = b"100644 aaa 0\tassets/ok.js\x00120000 bbb 0\tassets/evil.js\x00"
+        with mock.patch.object(bp.subprocess, "run", return_value=mock.Mock(stdout=listing)):
+            self.assertEqual(bp.links(["assets/ok.js", "assets/evil.js"]), ["assets/evil.js"])
+
     def test_an_unclassified_top_level_entry_stops_the_build(self):
         _, problems = bp.classify(["index.html", "secrets/key.txt", "notes.md"])
         self.assertEqual(len(problems), 2)
