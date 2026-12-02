@@ -110,6 +110,6 @@
   }
   add("/assets/overnight-polish-boot.js");
   add("/assets/chrome-footer-polish.js");
-  add("/assets/next-deploy.js");
+  /* The homepage Release rail is retired from public view (front of house). */
   add("/assets/visitor-stats.js");
 })();

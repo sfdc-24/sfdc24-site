@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="cobalt">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Members &mdash; sfdc24.com</title>
+<meta name="description" content="Member sign-in for SFDC24.">
+<link rel="canonical" href="https://www.sfdc24.com/members/">
+<meta name="theme-color" content="#191919">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/chrome.css">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/members.js"></script>
+<style>
+.mb-form{margin:24px 0 8px;max-width:440px}
+.mb-form label{display:block;margin-bottom:8px}
+.mb-row{display:flex;gap:8px}
+.mb-row input{flex:1;min-width:0;min-height:48px;padding:0 14px;font-size:17px;border:1px solid #9AA7B4;border-radius:10px}
+.mb-row button{min-height:48px;padding:0 20px;font-size:17px;font-weight:600;border:0;border-radius:10px;background:#0A66C2;color:#fff;cursor:pointer}
+.mb-msg{min-height:24px}
+.mb-links a{display:inline-block;margin:0 16px 8px 0}
+</style>
+</head>
+<body class="sitefoot" data-chrome-section="Members">
+<header class="masthead chrome-bar">
+  <a class="mark chrome-mark" href="/" data-live-brand="1" title="America/Toronto">SFDC</a>
+  <span class="where">Members</span>
+</header>
+<main class="legal" id="main">
+<h1>Members</h1>
+<section id="mb-out">
+  <p>SFDC24 plans and delivers Salesforce work: assessment, automation and AI enablement. Members see the full practice: how we work, the delivery model and the evidence behind it. Enter your pass to continue.</p>
+  <form class="mb-form" id="mb-form" autocomplete="off" novalidate>
+    <label for="mb-code">Your pass</label>
+    <div class="mb-row">
+      <input id="mb-code" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      <button type="submit">Continue</button>
+    </div>
+  </form>
+  <p class="mb-msg" id="mb-msg" role="status" aria-live="polite"></p>
+  <p>Not a member yet? <a href="mailto:abdus@sfdc24.com?subject=SFDC24%20membership">Request membership</a> or <a href="/demo/">book a live demo</a>.</p>
+</section>
+<section id="mb-in" hidden>
+  <p>You are signed in as a member.</p>
+  <p class="mb-links">
+    <a href="/method/">Method</a>
+    <a href="/delivery/">Delivery</a>
+    <a href="/conferences/">Conferences</a>
+    <a href="/projects/">Projects</a>
+    <a href="/ops/">Ops</a>
+  </p>
+  <p><button type="button" id="mb-out-btn">Sign out</button></p>
+</section>
+</main>
+<footer class="chrome-foot">
+    <nav aria-label="Footer">
+      <span class="chrome-foot-main">
+        <a href="/method/">Method</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+        <a href="/about/">About</a>
+        <a href="/ops/">Ops</a>
+        <a href="/delivery/">Delivery</a>
+        <a href="/conference/?room=workshop">Conferences</a>
+      </span>
+      <span class="chrome-foot-contact">
+        <a href="https://www.linkedin.com/in/salams" class="chrome-linkedin" aria-label="LinkedIn" title="LinkedIn (opens in a new tab)" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96C2 21.32 2.69 22 3.55 22h16.9c.86 0 1.55-.68 1.55-1.52V3.52C22 2.68 21.31 2 20.45 2zM7.93 18.75H4.98V9.2h2.95v9.55zM6.45 7.9a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42zm12.3 10.85H15.8V14.1c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.73H9.51V9.2h2.83v1.3h.04c.4-.76 1.36-1.56 2.79-1.56 2.99 0 3.58 1.97 3.58 4.53v5.28z"/></svg></a>
+        <a href="mailto:abdus@sfdc24.com">abdus@sfdc24.com</a>
+      </span>
+    </nav>
+</footer>
+<script>
+(function () {
+  var api = window.SFDC24Members;
+  var outBox = document.getElementById("mb-out");
+  var inBox = document.getElementById("mb-in");
+  function paint() {
+    var member = !!(api && api.isMember());
+    outBox.hidden = member;
+    inBox.hidden = !member;
+  }
+  paint();
+  document.getElementById("mb-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = document.getElementById("mb-code");
+    var msg = document.getElementById("mb-msg");
+    if (!api) { msg.textContent = "Sign-in could not load. Reload the page."; return; }
+    msg.textContent = "Checking your pass.";
+    api.signIn(input.value).then(function (r) {
+      input.value = "";
+      if (r.ok) { location.reload(); return; }
+      msg.textContent = r.message;
+    });
+  });
+  document.getElementById("mb-out-btn").addEventListener("click", function () {
+    if (api) api.signOut();
+    location.reload();
+  });
+})();
+</script>
+<script src="/assets/chrome.js" defer></script>
+</body>
+</html>

@@ -62,7 +62,8 @@ test("choice-design probe stays on Method and does not switch Cobalt", async ({ 
 
     await expect(page.locator("[data-cd-status]")).toContainText("Set 2 of 8");
     await expect(page.locator("html")).toHaveAttribute("data-palette", "cobalt");
-    expect(await page.evaluate(() => document.cookie)).toBe("");
+    // The probe sets no cookie; the only one is the test member flag (playwright.config.cjs).
+    expect((await page.evaluate(() => document.cookie)).replace(/(^|;\s*)sfdc24_member=\d+/, "")).toBe("");
     expect(page.url()).toContain("/method/");
     expect(page.url()).not.toContain("next-deploy");
 

@@ -38,11 +38,8 @@ for (const [question, expected] of [
     await expect(reply.locator('.who')).toHaveText('python');
     await expect(reply.locator('.said')).toContainText(expected);
     if (expected.includes('time remaining')) {
-      // 2026-10-23: the rail renders only while a future release time is set.
-      await expect(page.locator('#nextDeploy b')).toHaveText('Release');
-      const at = JSON.parse(fs.readFileSync(path.join(root, 'data', 'next-release.json'), 'utf8')).at;
-      if (at && Date.parse(at) > Date.now()) await expect(page.locator('#ndRem')).toBeVisible();
-      else await expect(page.locator('#nextDeploy')).toBeHidden();
+      // 2026-12-02 (front of house): the homepage no longer carries the Release rail.
+      await expect(page.locator('#nextDeploy')).toHaveCount(0);
       await expect(reply.locator('.said')).not.toContainText('next ship');
     }
     await expect(page.locator('#recovery')).toHaveCount(0);

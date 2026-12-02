@@ -180,6 +180,8 @@ PAGES: dict[str, dict[str, object]] = {
     "guest/index.html": {"groups": ["conference-guest", "livekit", "form-self"]},
     "intake/index.html": {"groups": ["form-web-to-lead"]},
     "looks/index.html": {"groups": ["google-fonts"]},
+    # The member sign-in form is handled in script; the static form posts to this page.
+    "members/index.html": {"groups": ["form-self"]},
     # assets/board-ops.js joins its three parts and runs them with eval().
     # Removing that eval is the step that lets /ops/ drop 'unsafe-eval'.
     "ops/index.html": {
