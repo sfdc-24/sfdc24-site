@@ -440,6 +440,12 @@ test('on a phone the live canvas scrolls: the reading pane gets real height and 
   const draw = page.locator('.pcv-a .pcv-draw');
   await expect(draw).toBeVisible();
   const height = await draw.evaluate((el) => el.getBoundingClientRect().height);
+  console.log('DIAG', JSON.stringify(await page.evaluate(() => ({ cookie: document.cookie,
+    foot: [...document.querySelectorAll('footer a')].map(a => a.textContent).join(','),
+    footH: document.querySelector('footer') ? document.querySelector('footer').getBoundingClientRect().height : -1,
+    hdr: document.querySelector('header') ? document.querySelector('header').getBoundingClientRect().height : -1,
+    hdrText: document.querySelector('header') ? document.querySelector('header').innerText : '',
+    vh: innerHeight, sh: document.scrollingElement.scrollHeight }))), height);
   expect(height).toBeGreaterThanOrEqual(300);
   const reach = await page.evaluate(() => {
     const se = document.scrollingElement || document.documentElement;
