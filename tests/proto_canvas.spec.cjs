@@ -4,6 +4,11 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 
+// /conference/ is an app page: assets/members.js never gates it, so it runs as on main, with no member
+// cookie (playwright.config.cjs sets one for the member pages). With it, hosted CI measured the phone
+// reading pane 26 px shorter (281.7 vs 307.5 at the same footer, header and scroll height).
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.beforeEach(async ({ page }) => {
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());

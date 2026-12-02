@@ -1,0 +1,59 @@
+name: pages-publish
+
+# www.sfdc24.com publishes ONLY the allowlisted tree built by
+# tools/build_publish.py: the site's pages and their assets and data. Scripts,
+# tests, docs and repo internals are never uploaded. On a pull request the
+# allowlist is checked and the tree is built and probed, nothing is deployed.
+# On main the tree is uploaded and deployed to GitHub Pages (Pages source:
+# GitHub Actions).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: pages-publish / build the allowlisted site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: Allowlist test
+        run: python3 -m unittest tests.test_build_publish -v
+      - name: Build the published tree
+        run: python3 tools/build_publish.py --out _site
+      - name: Upload the tree
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: _site
+
+  deploy:
+    name: pages-publish / deploy
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

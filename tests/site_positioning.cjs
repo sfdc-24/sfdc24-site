@@ -506,7 +506,8 @@ test('Release rail script is present and homepage boot loads it', () => {
   assert.doesNotMatch(nextRelease.note, /Readable header and current date|Cobalt theme site-wide/, 'committed next-release note is stale');
   assert.ok(nextRelease.at === null || (typeof nextRelease.at === 'string' && Number.isFinite(Date.parse(nextRelease.at))), 'next-release at must be null or an ISO time');
   const boot = fs.readFileSync(path.join(REPO, 'assets/local-first-boot.js'), 'utf8');
-  assert.match(boot, /\/assets\/next-deploy\.js/, 'local-first-boot.js no longer loads next-deploy.js');
+  // 2026-12-02, front of house: the homepage no longer loads the rail; /ops/ does (above).
+  assert.doesNotMatch(boot, /add\("\/assets\/next-deploy\.js"\)/, 'local-first-boot.js loads the retired homepage rail');
   const timeline = path.join(REPO, 'data/history-timeline.json');
   assert.ok(fs.existsSync(timeline), 'data/history-timeline.json is missing');
   const hist = JSON.parse(fs.readFileSync(timeline, 'utf8'));
@@ -670,7 +671,7 @@ test('visitor pages inherit homepage chrome tokens; no mid-page Salesforce demo 
     assert.doesNotMatch(html, /data-chrome-date/, `${rel} still forks a header date`);
   }
   const chrome = fs.readFileSync(path.join(REPO, 'assets/chrome.js'), 'utf8');
-  assert.match(chrome, /if \(isHome\(\)\) loadScript\("\/assets\/next-deploy\.js"\)/, 'chrome.js loads Release rail off the homepage');
+  assert.doesNotMatch(chrome, /loadScript\("\/assets\/next-deploy\.js"\)/, 'chrome.js loads the retired homepage Release rail');
   assert.match(chrome, /linkedin\.com\/in\/salams/, 'chrome.js footer lost LinkedIn');
   assert.match(chrome, /a\.target = "_blank"/, 'chrome.js LinkedIn must open in a new tab');
   assert.match(chrome, /noopener noreferrer/, 'chrome.js LinkedIn dropped noopener');
@@ -1082,17 +1083,13 @@ test('homepage is a simple intro, not a resume', () => {
   assert.match(hero, /alt="[^"]*gatekeeper chip for Jev/, 'the hero image alt no longer names Jev');
   assert.doesNotMatch(hero, /CI\/CD/, 'the CI/CD line is back in the hero');
   assert.match(html, /<main class="sh" data-keep-names="1">[\s\S]*?<div class="hero">/, 'the studio names lost data-keep-names');
-  assert.match(html, /<section\b[^>]*\bid="next-release"[\s\S]*?href="\/ops\/"/, 'next release block must link to /ops/');
+  assert.doesNotMatch(html, /id="next-release"/, 'the retired Next release block is back on the homepage');
   // 2026-10-23, owner: "don't put things that you can't measure". The block
   // ships hidden and carries no placeholder; the figure and the credential
   // line are gone.
-  assert.match(html, /<section\b[^>]*\bid="next-release"[^>]*\shidden>/, 'next release block must ship hidden');
   assert.doesNotMatch(html, /being scheduled|time reached/i, 'homepage carries release placeholder text');
   assert.doesNotMatch(html, /class="pathfig"|Run by a certified/, 'homepage carries the figure or the credential line');
-  assert.match(html, /src="\/assets\/home-next-release\.js"/);
-  const js = fs.readFileSync(path.join(REPO, 'assets/home-next-release.js'), 'utf8');
-  assert.match(js, /\/data\/next-release\.json/, 'homepage countdown must name the committed next-release config');
-  assert.match(js, /sfdc24:next-release/, 'homepage countdown must take the header clock read of next-release.json');
+  assert.doesNotMatch(html, /src="\/assets\/home-next-release\.js"/, 'the retired homepage countdown is loaded again');
 });
 
 // ── The honesty property, and why it is pinned rather than pattern-matched ───

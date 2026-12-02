@@ -1063,6 +1063,7 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
 }
 </style>
 
+<script src="/assets/members.js"></script>
 </head>
 <body>
 
@@ -1273,7 +1274,7 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
        hero so visitors see the four live studio layers right away: real-time
        voice binding, the dual-plane event bus, live canvas artifacts +
        screen-only presenter seats, and 90-minute takt release trains. -->
-  <section class="arch" id="system-architecture" aria-roledescription="carousel" aria-labelledby="arch-title">
+  <section class="arch" id="system-architecture" data-members aria-roledescription="carousel" aria-labelledby="arch-title">
     <div class="arch-in">
       <div class="arch-head">
         <p class="sh-kicker">Studio architecture &middot; design &amp; measured gates</p>
@@ -1493,7 +1494,7 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
   <!-- AI Agent Model (2026-11-08): promoted right beside the system architecture
        so the five defined build seats (Clay, strategy, architecture, Cody, Jev) and the
        human approval boundary are visible before the delivery cadence. -->
-  <section class="am" id="agent-model" aria-labelledby="am-title">
+  <section class="am" id="agent-model" data-members aria-labelledby="am-title">
     <div class="am-in">
       <div class="am-head">
         <p class="sh-kicker">Behind Rigel: the build team</p>
@@ -1598,7 +1599,7 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
        the topic picker used to sit. Five slides tell the multi-agent delivery
        story; assets/delivery-model.js rotates them and builds the controls, so
        without script the first slide stands alone with no dead buttons. -->
-  <section class="dm" id="delivery-model" aria-roledescription="carousel" aria-labelledby="dm-title">
+  <section class="dm" id="delivery-model" data-members aria-roledescription="carousel" aria-labelledby="dm-title">
     <div class="dm-in">
       <div class="dm-head">
         <p class="sh-kicker">Multi-agent delivery model</p>
@@ -1846,7 +1847,7 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
        copied from data/build-rigor.json (as_of 2026-11-23T06:30Z) and
        tests/homepage_studio.spec.cjs fails if the two disagree. Bar heights are
        count / series max. Refresh the JSON and these numbers together. -->
-  <section class="bq" id="build-quality" aria-labelledby="bq-title" data-source="/data/build-rigor.json">
+  <section class="bq" id="build-quality" data-members aria-labelledby="bq-title" data-source="/data/build-rigor.json">
     <div class="bq-in">
       <div class="bq-head">
         <p class="sh-kicker">Built, reviewed and released by the build team</p>
@@ -1931,19 +1932,7 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
 
 <div class="wrap">
 
-  <section class="practice nr" id="next-release" aria-labelledby="nr-title" hidden>
-    <h2 id="nr-title">Next release</h2>
-    <a class="nr-card" href="/ops/">
-      <span class="nr-when" id="nr-when"></span>
-      <span class="nr-count" id="nr-count" aria-live="off">
-        <span><b data-unit="d">0</b> days</span>
-        <span><b data-unit="h">00</b> hours</span>
-        <span><b data-unit="m">00</b> minutes</span>
-        <span><b data-unit="s">00</b> seconds</span>
-      </span>
-      <span class="nr-link">Pipeline and releases on the Ops page</span>
-    </a>
-  </section>
+  <!-- The Next release strip is retired from the public homepage (front of house, 2026-12-02). -->
 
 
   
@@ -1989,7 +1978,7 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
   </section>
 
   
-  <section class="fleet" id="fleet">
+  <section class="fleet" id="fleet" data-members>
     
     <div class="slate" id="board">
       <p class="crew-hed">Division of Labor</p>
@@ -2023,7 +2012,7 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
   
   
 
-  <div class="cli">
+  <div class="cli" data-members>
     <div class="bar"><span class="dot"></span>24h &middot; live</div>
     <div class="out" id="cliout" aria-live="off" aria-label="Activity log"></div>
   </div>
@@ -4416,9 +4405,7 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
 <script src="/assets/local-first-boot.js" defer></script>
 <script src="/assets/cabinet.js" defer></script>
 <script src="/assets/chrome.js" defer></script>
-<script src="/assets/home-release-clock.js" defer></script>
 <script src="/assets/delivery-model.js" defer></script>
 <script src="/assets/arch-showcase.js" defer></script>
-<script src="/assets/home-next-release.js" defer></script>
 </body>
 </html>

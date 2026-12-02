@@ -102,13 +102,10 @@
       calendar.className = 'header-calendar';
       header.appendChild(calendar);
     }
-    if (isHome()) {
-      calendar.setAttribute('data-release-clock', '1');
-      calendar.title = 'Latest site release, America/Toronto';
-    } else {
-      calendar.removeAttribute('data-release-clock');
-      calendar.title = 'America/Toronto';
-    }
+    /* Front of house: the homepage no longer shows the release clock; every
+       page shows the same live date. */
+    calendar.removeAttribute('data-release-clock');
+    calendar.title = 'America/Toronto';
     paintLiveBrand();
   }
 
@@ -295,6 +292,24 @@
       ["/conference/?room=workshop", "Conferences", ""]
     ];
     /* /ops stays on role titles. No personal contact, name, or address. */
+    /* Front of house: a visitor sees only the public pages (assets/members.js
+       decides who is a member). Members keep the full list. */
+    var member = false;
+    try {
+      if (window.SFDC24Members) member = !!window.SFDC24Members.isMember();
+      else {
+        var flag = String(document.cookie || "").match(/(?:^|;\s*)sfdc24_member=(\d{10,16})(?:;|$)/);
+        member = !!(flag && Number(flag[1]) > Date.now());
+      }
+    } catch (eM) { member = false; }
+    if (!member) {
+      links = [
+        ["/about/", "About", ""],
+        ["/privacy/", "Privacy", hasCabinet ? "privacy" : ""],
+        ["/terms/", "Terms", hasCabinet ? "terms" : ""],
+        ["/members/", "Members", ""]
+      ];
+    }
     if (!isOps()) {
       links.push(
         ["https://www.linkedin.com/in/salams", "LinkedIn", "", "contact"],
@@ -609,7 +624,7 @@
     try { killNoise(); } catch (e) {}
     try { applyPersona(document.body); } catch (e) {}
     try { schedulePhone(); } catch (e) {}
-    try { if (isHome()) loadScript("/assets/next-deploy.js"); } catch (e) {}
+    /* The homepage release countdown is retired from public view (front of house). */
     try { loadScript("/assets/visitor-stats.js"); } catch (e2) {}
     try {
       if (!window.__SFDC24_LIVE_BRAND) {
