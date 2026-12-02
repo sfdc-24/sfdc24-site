@@ -44,64 +44,64 @@
     }
   ],
   "bake_every_min": 5,
-  "baked_at": "2026-12-02T20:09:18Z",
+  "baked_at": "2026-12-02T20:24:43Z",
   "branches": [],
   "ci": [
     {
       "conclusion": "unknown",
       "name": "board-ops-snap",
       "repo": "sfdc24-site",
-      "ts": "2026-12-02T20:09:12Z",
-      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46959910695"
+      "ts": "2026-12-02T20:24:36Z",
+      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46962969888"
     },
     {
       "conclusion": "success",
       "name": "ops-delivery-snap",
       "repo": "sfdc24-site",
-      "ts": "2026-12-02T20:04:39Z",
-      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46958902069"
+      "ts": "2026-12-02T20:24:25Z",
+      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46962809227"
     },
     {
       "conclusion": "success",
-      "name": "nonhome-ask",
+      "name": "prototype-publisher-test",
       "repo": "sfdc24-site",
-      "ts": "2026-12-02T19:59:24Z",
-      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46958010458"
+      "ts": "2026-12-02T20:16:26Z",
+      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46960804669"
     },
     {
       "conclusion": "success",
-      "name": "process-page-test",
+      "name": "site-manifest",
       "repo": "sfdc24-site",
-      "ts": "2026-12-02T19:58:21Z",
-      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46958010423"
-    },
-    {
-      "conclusion": "success",
-      "name": "stt-stream",
-      "repo": "sfdc24-site",
-      "ts": "2026-12-02T20:00:46Z",
-      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46958010408"
-    },
-    {
-      "conclusion": "success",
-      "name": "intake-contract",
-      "repo": "sfdc24-site",
-      "ts": "2026-12-02T19:58:21Z",
-      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46958010305"
-    },
-    {
-      "conclusion": "success",
-      "name": "xray-page-test",
-      "repo": "sfdc24-site",
-      "ts": "2026-12-02T19:58:21Z",
-      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46958010287"
+      "ts": "2026-12-02T20:14:50Z",
+      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46960804652"
     },
     {
       "conclusion": "success",
       "name": "site-positioning-test",
       "repo": "sfdc24-site",
-      "ts": "2026-12-02T19:58:24Z",
-      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46958010260"
+      "ts": "2026-12-02T20:19:29Z",
+      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46960804651"
+    },
+    {
+      "conclusion": "success",
+      "name": "process-page-test",
+      "repo": "sfdc24-site",
+      "ts": "2026-12-02T20:16:35Z",
+      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46960804628"
+    },
+    {
+      "conclusion": "success",
+      "name": "nonhome-ask",
+      "repo": "sfdc24-site",
+      "ts": "2026-12-02T20:15:20Z",
+      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46960804613"
+    },
+    {
+      "conclusion": "unknown",
+      "name": "homepage-browser-tests",
+      "repo": "sfdc24-site",
+      "ts": "2026-12-02T20:14:58Z",
+      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/46960804607"
     }
   ],
   "edges": [],
