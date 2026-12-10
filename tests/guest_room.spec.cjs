@@ -1306,6 +1306,51 @@ for (const notice of [
   });
 }
 
+// Booked calls: the door's three booked-time refusals are told in plain words, never "This invite is not valid".
+// The page's clock is Thu Dec 10 2026, 10:00 am Eastern; the booked slot starts at 11:15 am Eastern the same day.
+test.describe('booked-time refusals', () => {
+  test.use({ timezoneId: 'America/New_York', locale: 'en-US' });
+  const BOOKED_START = 1796919300;                                   // 2026-12-10T16:15:00Z = 11:15 AM EST
+  const BOOK_PAGE = 'https://calendar.example/book';
+  const cases = [
+    { error: 'This booked time has not started yet.', start: BOOKED_START, page: BOOK_PAGE,
+      words: /^Your call starts at 11:15\sAM EST\. Come back then and press Join\.$/, link: false },
+    { error: 'This booked time has already run out.', start: BOOKED_START, page: BOOK_PAGE,
+      words: /^Your booked time \(11:15\sAM EST\) has passed\. Book a new time, then join during it\. Book a time$/, link: true },
+    { error: 'This pass has no booked time. Book a time, then join during that time.', page: BOOK_PAGE,
+      words: /^This pass has no booked time\. Book a time, then join during that time\. Book a time$/, link: true },
+    // No usable start: the door's own sentence, never a made-up time. A non-https page is never a link.
+    { error: 'This booked time has not started yet.', start: '1796919300', page: 'javascript:alert(1)',
+      words: /^This booked time has not started yet\.$/, link: false },
+    { error: 'This booked time has already run out.', start: true, page: 'http://calendar.example/book',
+      words: /^This booked time has already run out\.$/, link: false },
+    { error: 'This booked time has not started yet.', start: BOOKED_START + 0.5, page: BOOK_PAGE,
+      words: /^This booked time has not started yet\.$/, link: false },
+  ];
+  for (const item of cases) {
+    test(`a booked refusal is told plainly: ${item.error} (start ${JSON.stringify(item.start)})`, async ({ page }) => {
+      await page.clock.install({ time: new Date('2026-12-10T15:00:00Z') });
+      const body = { error: item.error, booking_page: item.page };
+      if (item.start !== undefined) body.booked_start = item.start;
+      joinHandler = (route) => route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify(body) });
+      await page.goto('http://site.test/guest/#' + INVITE);
+      const status = page.locator('#guest-status');
+      await expect(status).toHaveText(item.words);
+      await expect(status).not.toContainText('not valid');
+      const link = status.locator('a.guest-book-link');
+      if (item.link) {
+        await expect(link).toHaveAttribute('href', BOOK_PAGE);
+        await expect(link).toHaveAttribute('target', '_blank');
+        await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      } else {
+        await expect(link).toHaveCount(0);
+      }
+      expect(joins).toHaveLength(1);
+      expectNoSecretLeak();
+    });
+  }
+});
+
 // A demo pass LINK (/guest/?demo=1#CODE): a welcome with the recording line, then one press. Nothing is posted before it.
 const DEMO_LINK = 'http://site.test/guest/?demo=1#' + INVITE;
 
