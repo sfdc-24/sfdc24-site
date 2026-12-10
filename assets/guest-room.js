@@ -79,6 +79,12 @@
   var ID_OK = /^[A-Za-z0-9_-]{16,128}$/;
   var NOT_STARTED = "the call has not started";
   var CALL_FULL = "the call is full";
+  // Booked calls (the guest door's three booked-time refusals, word for word). Each is told in plain words, never as
+  // "not valid": too early says when the call starts, too late and no booking point to the booking page.
+  var BOOKED_EARLY = "This booked time has not started yet.";
+  var BOOKED_LATE = "This booked time has already run out.";
+  var BOOKED_NONE = "This pass has no booked time. Book a time, then join during that time.";
+  var BOOKED_NOTICES = [BOOKED_EARLY, BOOKED_LATE, BOOKED_NONE];
   var INVITE_INVALID = "this invite is not valid";
   var DEMO_ENDED = "Thanks \u2014 the demo has ended.";
   var DEMO_MAX_MINUTES = 15;
@@ -543,6 +549,53 @@
       if (data && typeof data.error === "string") return data.error.trim();
     } catch (err) {}
     return raw;
+  }
+
+  function errorData(text) {
+    try {
+      var data = JSON.parse(String(text || "").trim());
+      if (data && typeof data === "object") return data;
+    } catch (err) {}
+    return {};
+  }
+
+  // The booked start, as the guest's own clock shows it ("11:15 AM EST"), with the day when it is not today.
+  // Anything but a whole positive number of seconds is "" (the sentence then leaves the time out).
+  function bookedTime(start) {
+    if (typeof start !== "number" || !isFinite(start) || start <= 0 || Math.floor(start) !== start) return "";
+    var when = new Date(start * 1000);
+    if (isNaN(when.getTime())) return "";
+    try {
+      var time = when.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+      if (when.toDateString() === new Date().toDateString()) return time;
+      return when.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }) + " at " + time;
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function bookedSentence(message, start) {
+    var time = bookedTime(start);
+    if (message === BOOKED_EARLY) {
+      return time ? "Your call starts at " + time + ". Come back then and press Join." : message;
+    }
+    if (message === BOOKED_LATE) {
+      return time ? "Your booked time (" + time + ") has passed. Book a new time, then join during it." : message;
+    }
+    return message;
+  }
+
+  // The booking page link under the sentence: https only, opened in a new tab, the text set as text.
+  function showBookingLink(url) {
+    if (!statusEl || typeof url !== "string" || !/^https:\/\/[^\s"'<>]+$/.test(url)) return;
+    var link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Book a time";
+    link.className = "guest-book-link";
+    statusEl.appendChild(document.createTextNode(" "));
+    statusEl.appendChild(link);
   }
 
   function loopbackHost(hostname) {
@@ -1260,6 +1313,14 @@
         var message = errorText(text);
         if ((res.status === 403 || res.status === 409 || res.status === 503) && DEMO_NOTICES.indexOf(message) !== -1) {
           say(message);
+          showLeave();
+          offerCodeAgain();
+          return;
+        }
+        if (res.status === 403 && BOOKED_NOTICES.indexOf(message) !== -1) {
+          var booked = errorData(text);
+          say(bookedSentence(message, booked.booked_start));
+          if (message !== BOOKED_EARLY) showBookingLink(booked.booking_page);
           showLeave();
           offerCodeAgain();
           return;
