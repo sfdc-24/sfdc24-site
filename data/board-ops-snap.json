@@ -44,14 +44,28 @@
     }
   ],
   "bake_every_min": 5,
-  "baked_at": "2026-12-21T14:14:31Z",
+  "baked_at": "2026-12-21T14:24:40Z",
   "branches": [],
   "ci": [
     {
       "conclusion": "unknown",
       "name": "board-ops-snap",
       "repo": "sfdc24-site",
-      "ts": "2026-12-21T14:14:23Z",
+      "ts": "2026-12-21T14:24:37Z",
+      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/50821626059"
+    },
+    {
+      "conclusion": "success",
+      "name": "ops-delivery-snap",
+      "repo": "sfdc24-site",
+      "ts": "2026-12-21T14:17:51Z",
+      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/50820206498"
+    },
+    {
+      "conclusion": "success",
+      "name": "board-ops-snap",
+      "repo": "sfdc24-site",
+      "ts": "2026-12-21T14:14:37Z",
       "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/50819593861"
     },
     {
@@ -88,20 +102,6 @@
       "repo": "sfdc24-site",
       "ts": "2026-12-21T13:47:12Z",
       "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/50814428924"
-    },
-    {
-      "conclusion": "success",
-      "name": "board-ops-snap",
-      "repo": "sfdc24-site",
-      "ts": "2026-12-21T13:42:36Z",
-      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/50813714171"
-    },
-    {
-      "conclusion": "success",
-      "name": "board-ops-snap",
-      "repo": "sfdc24-site",
-      "ts": "2026-12-21T13:33:41Z",
-      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/50812085876"
     }
   ],
   "edges": [],
