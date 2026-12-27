@@ -14,7 +14,8 @@ const DESK = 'https://script.google.com/macros/s/TESTDESK/exec';
 const SERVICE = JSON.parse(fs.readFileSync(path.join(root, 'data/guest-join.json'), 'utf8')).serviceUrl;
 const BOOK = SERVICE + '/api/guest/book';
 const CODE = 'ABCDE-FGHJK';
-const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.jpg': 'image/jpeg', '.mp4': 'video/mp4' };
 
 // Toronto is UTC-5 in January. Sat Jan 2 2027 9:00 AM EST = 14:00 UTC.
 const at = (day, hour, minute) => Date.UTC(2027, 0, day, hour + 5, minute || 0, 0) / 1000;
@@ -295,4 +296,56 @@ test('a link can ask for one choice on the form, and that choice is what the des
 
   await page.goto(SITE + '/preview/?want=%3Cscript%3E#apply');
   await expect(page.getByLabel('What are you looking for?')).toHaveValue('preview');
+});
+
+// The one-minute video. Its captions are part of the picture, so the pages load no caption track
+// (a track would print every line twice); /preview/ carries the words as text instead. The test
+// browser has no H.264, so the file is checked as bytes: an MP4 whose index comes before its
+// media (it starts playing without the whole download) and small enough for a phone.
+test('the preview video is a streamable MP4 the pages can show, with its words in text', async ({ page }) => {
+  const file = path.join(root, 'assets/preview/rigel-preview.mp4');
+  const bytes = fs.readFileSync(file);
+  expect(bytes.length).toBeGreaterThan(1_000_000);
+  expect(bytes.length).toBeLessThan(25_000_000);
+  const boxes = [];
+  for (let at = 0; at + 8 <= bytes.length && boxes.length < 8;) {
+    const size = bytes.readUInt32BE(at);
+    boxes.push(bytes.toString('latin1', at + 4, at + 8));
+    if (size < 8) break;
+    at += size;
+  }
+  expect(boxes[0]).toBe('ftyp');
+  expect(boxes.indexOf('moov')).toBeGreaterThan(0);
+  expect(boxes.indexOf('moov')).toBeLessThan(boxes.indexOf('mdat'));
+
+  for (const [page_, src, poster] of [
+    ['/preview/', '../assets/preview/rigel-preview.mp4', '../assets/preview/video-poster.jpg'],
+    ['/', '/assets/preview/rigel-preview.mp4', '/assets/preview/video-poster.jpg'],
+  ]) {
+    const html = fs.readFileSync(path.join(root, '.' + page_, 'index.html'), 'utf8');
+    const video = html.match(/<video\b[\s\S]*?<\/video>/);
+    expect(video, page_).not.toBeNull();
+    expect(video[0], page_).toContain(`poster="${poster}"`);
+    expect(video[0], page_).toContain(`<source src="${src}" type="video/mp4">`);
+    expect(video[0], page_).toContain('preload="none"');
+    expect(video[0], page_).not.toContain('<track');
+    expect(video[0], page_).not.toContain('autoplay');
+  }
+
+  await serve(page);
+  await page.goto(SITE + '/preview/');
+  const shown = page.locator('.pv-video video');
+  await expect(shown).toBeVisible();
+  const poster = await page.evaluate(() => new Promise((done) => {
+    const img = new Image();
+    img.onload = () => done([img.naturalWidth, img.naturalHeight]);
+    img.onerror = () => done(null);
+    img.src = document.querySelector('.pv-video video').poster;
+  }));
+  expect(poster).toEqual([1920, 1080]);
+  const words = page.locator('.pv-transcript');
+  await words.locator('summary').click();
+  await expect(words).toContainText('This is Rigel, an AI consultant you talk to');
+  await expect(words).toContainText('All sessions are recorded for research.');
+  await noViolations(page);
 });

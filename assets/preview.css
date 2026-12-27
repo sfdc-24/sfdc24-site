@@ -56,6 +56,9 @@
 .pv-loop li:last-child{color:var(--accent)}
 .pv-video{margin:0;max-width:52rem}
 .pv-video video{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--rule);background:#000}
+.pv-transcript{max-width:52rem;margin:1rem 0 0}
+.pv-transcript summary{cursor:pointer;font-weight:600;padding:.5rem 0}
+.pv-transcript p{margin:.5rem 0;line-height:1.6}
 .pv-video figcaption{color:var(--mute);font-size:.92rem;margin-top:8px}
 .pv-notes{columns:2;column-gap:40px;margin:0;padding-left:1.1rem;max-width:56rem}
 .pv-notes li{break-inside:avoid;margin:0 0 10px;line-height:1.5}
