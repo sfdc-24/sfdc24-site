@@ -29,9 +29,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT_FILES = {"index.html", "404.html", "robots.txt", "sitemap.xml", "site.webmanifest", "CNAME"}
 
 PAGE_DIRS = {
-    "about", "agents", "assets", "conference", "conferences", "dashboard", "data", "delivery", "demo",
+    "about", "agents", "assets", "book", "conference", "conferences", "dashboard", "data", "delivery", "demo",
     "experience", "governor", "guest", "history", "intake", "listen", "looks", "members", "method",
-    "operating-model", "ops", "org", "p", "panels", "present", "privacy", "process", "projects", "releases",
+    "operating-model", "ops", "org", "p", "panels", "present", "preview", "privacy", "process", "projects",
+    "releases",
     "review", "speed", "stats", "stream", "studio", "terms", "voice", "xp", "xray",
 }
 
@@ -44,7 +45,7 @@ NEVER = {
 
 WEB_TYPES = {
     ".html", ".css", ".js", ".json", ".jsonl", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico",
-    ".woff", ".woff2", ".mp3", ".mp4", ".webm", ".wav", ".txt", ".xml", ".webmanifest",
+    ".woff", ".woff2", ".mp3", ".mp4", ".webm", ".wav", ".txt", ".xml", ".webmanifest", ".vtt",
 }
 
 

@@ -1,0 +1,129 @@
+/* /preview/: the guest pass application.
+ *
+ * The form posts one small JSON body to the guest desk, a web app whose address is written once in
+ * /data/guest-desk.json (serviceUrl). The desk keeps the application in a private sheet and a person
+ * reviews it. Nothing about the applicant is kept in this page, in the address bar or in storage.
+ *
+ * The body is sent as text/plain on purpose: that is a "simple" request, so the browser sends it
+ * without a preflight, which the desk's host does not answer.
+ */
+(function () {
+  "use strict";
+
+  var form = document.getElementById("pv-form");
+  if (!form) return;
+  var message = document.getElementById("pv-msg");
+  var button = document.getElementById("pv-send");
+  var done = document.getElementById("pv-done");
+  var opened = Date.now();
+  var deskUrl = "";
+  var sending = false;
+
+  var SAY = {
+    closed: "Applications are not open yet. Please come back shortly.",
+    email: "Please enter your company email address.",
+    role: "Please tell us your role.",
+    interest: "Please tell us a little more about your interest in AI: a sentence or two.",
+    failed: "That did not go through. Please check your connection and try again.",
+    wait: "Sending\u2026"
+  };
+
+  function say(text, kind) {
+    message.textContent = text;
+    message.className = "pv-msg" + (kind ? " " + kind : "");
+    message.hidden = !text;
+  }
+
+  function value(name) {
+    var field = form.elements[name];
+    return field && typeof field.value === "string" ? field.value.trim() : "";
+  }
+
+  function busy(on) {
+    sending = on;
+    button.disabled = on || !deskUrl;
+  }
+
+  function deskAddress(text) {
+    // Only an https address on Google's Apps Script host is ever used.
+    try {
+      var url = new URL(String(text || ""));
+      if (url.protocol === "https:" && url.hostname === "script.google.com") return url.href;
+    } catch (error) { /* not an address */ }
+    return "";
+  }
+
+  fetch("/data/guest-desk.json", {cache: "no-store"})
+    .then(function (response) { return response.ok ? response.json() : {}; })
+    .then(function (data) {
+      deskUrl = deskAddress(data && data.serviceUrl);
+      if (!deskUrl) say(SAY.closed, "");
+      busy(false);
+    })
+    .catch(function () {
+      say(SAY.closed, "");
+      busy(false);
+    });
+  button.disabled = true;
+
+  function check() {
+    var email = value("email");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return {field: "email", text: SAY.email};
+    if (value("role").length < 2) return {field: "role", text: SAY.role};
+    if (value("interest").length < 20) return {field: "interest", text: SAY.interest};
+    return null;
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (sending) return;
+    if (!deskUrl) { say(SAY.closed, ""); return; }
+    var problem = check();
+    if (problem) {
+      say(problem.text, "bad");
+      form.elements[problem.field].focus();
+      return;
+    }
+    var level = value("level");
+    var detail = value("experience");
+    var body = {
+      action: "apply",
+      email: value("email"),
+      role: value("role"),
+      experience: detail ? level + ": " + detail : level,
+      interest: value("interest"),
+      website: value("website"),
+      elapsed_ms: Date.now() - opened,
+      source: location.hostname
+    };
+    busy(true);
+    say(SAY.wait, "");
+    fetch(deskUrl, {
+      method: "POST",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify(body),
+      redirect: "follow",
+      credentials: "omit",
+      referrerPolicy: "no-referrer"
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error("desk");
+        return response.json();
+      })
+      .then(function (answer) {
+        busy(false);
+        if (answer && answer.ok) {
+          form.hidden = true;
+          say("", "");
+          done.hidden = false;
+          done.focus();
+          return;
+        }
+        say((answer && typeof answer.error === "string" && answer.error) || SAY.failed, "bad");
+      })
+      .catch(function () {
+        busy(false);
+        say(SAY.failed, "bad");
+      });
+  });
+})();

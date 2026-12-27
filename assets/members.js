@@ -28,8 +28,8 @@
   var MAX_HOURS = 12;
   var CONFIG_URL = "/data/members.json";
   var CONTACT = "mailto:abdus@sfdc24.com?subject=SFDC24%20membership";
-  var PUBLIC = ["/", "/about/", "/privacy/", "/terms/", "/demo/", "/intake/", "/members/"];
-  var APP = ["/guest/", "/present/", "/conference/", "/conferences/room/", "/listen/", "/stream/", "/voice/",
+  var PUBLIC = ["/", "/about/", "/privacy/", "/terms/", "/demo/", "/intake/", "/members/", "/preview/"];
+  var APP = ["/guest/", "/book/", "/present/", "/conference/", "/conferences/room/", "/listen/", "/stream/", "/voice/",
     "/experience/", "/p/"];
 
   function path() {

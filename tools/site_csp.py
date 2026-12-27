@@ -136,6 +136,16 @@ GROUPS: dict[str, dict[str, list[str]]] = {
     "github-public-api": {
         "connect-src": ["https://api.github.com", "https://raw.githubusercontent.com"],
     },
+    # /preview/: the guest pass application is one fetch() to the guest desk, an
+    # Apps Script web app whose address is in /data/guest-desk.json.
+    # script.google.com answers with a 302 to script.googleusercontent.com, and
+    # the redirected answer must be allowed too.
+    "guest-desk": {
+        "connect-src": [
+            "https://script.google.com",
+            "https://script.googleusercontent.com",
+        ],
+    },
     # A same-origin form post (guest and presenter entry).
     "form-self": {
         "form-action": ["'self'"],
@@ -175,6 +185,10 @@ GROUPS["conference-guest"]["connect-src"] = _join_service_origins()
 # A page not listed gets BASELINE alone.
 PAGES: dict[str, dict[str, object]] = {
     "index.html": {"groups": ["apps-script-jsonp"]},
+    # The booking page talks to the join service only (POST /api/guest/book).
+    # Its forms are handled in script; the static forms post to this page, as
+    # the guest entry does, so a field never lands on a query string.
+    "book/index.html": {"groups": ["conference-guest", "form-self"]},
     "dashboard/index.html": {"groups": ["mermaid-11.4.1"]},
     "experience/index.html": {"groups": ["mermaid-11.4.1", "studio-controller", "audio-blob"]},
     "guest/index.html": {"groups": ["conference-guest", "livekit", "form-self"]},
@@ -189,6 +203,7 @@ PAGES: dict[str, dict[str, object]] = {
         "extra": {"script-src": ["'unsafe-eval'"]},
     },
     "present/index.html": {"groups": ["conference-guest", "livekit", "form-self"]},
+    "preview/index.html": {"groups": ["guest-desk", "form-self"]},
     "review/index.html": {"groups": ["google-fonts"]},
     "stream/index.html": {"groups": ["apps-script-jsonp", "stt-relay"]},
     "studio/index.html": {"groups": ["studio-controller"]},
