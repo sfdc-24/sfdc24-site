@@ -81,7 +81,7 @@ test('a visitor reads /preview/ without the members panel, and the form waits wh
   await expect(page.locator('#mo-gate')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Talk to Rigel. Help us make it better.');
   await expect(page.locator('#pv-msg')).toHaveText('Applications are not open yet. Please come back shortly.');
-  await expect(page.getByRole('button', { name: 'Send application' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Send request' })).toBeDisabled();
   await expect(page.locator('main')).toContainText('not affiliated with Salesforce, Inc.');
   await expect(page.locator('main')).toContainText('a transcript is still kept');
   await noViolations(page);
@@ -91,7 +91,7 @@ test('an address that is not the desk is never used', async ({ page }) => {
   await serve(page, { desk: 'https://example.com/macros/s/X/exec' });
   await page.goto(SITE + '/preview/');
   await expect(page.locator('#pv-msg')).toHaveText('Applications are not open yet. Please come back shortly.');
-  await expect(page.getByRole('button', { name: 'Send application' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Send request' })).toBeDisabled();
 });
 
 test('an application is checked on the page, sent once to the desk, and thanked', async ({ page }) => {
@@ -104,7 +104,7 @@ test('an application is checked on the page, sent once to the desk, and thanked'
     },
   });
   await page.goto(SITE + '/preview/');
-  const send = page.getByRole('button', { name: 'Send application' });
+  const send = page.getByRole('button', { name: 'Send request' });
   await expect(send).toBeEnabled();
 
   await send.click();
@@ -130,6 +130,7 @@ test('an application is checked on the page, sent once to the desk, and thanked'
     role: 'Head of Sales Operations',
     experience: 'Builds or configures AI solutions: Two pilots last year',
     interest: 'Forecasting and pipeline reviews for a team of forty.',
+    want: 'preview',
     website: '',
     source: 'site.test',
   });
@@ -141,11 +142,11 @@ test('the desk\'s own refusal is shown, and the form stays for another try', asy
   await serve(page, { desk: DESK, onDesk: () => ({ ok: false, error: 'Please use your company email address.' }) });
   await page.goto(SITE + '/preview/');
   await fillApplication(page);
-  await page.getByRole('button', { name: 'Send application' }).click();
+  await page.getByRole('button', { name: 'Send request' }).click();
   await expect(page.locator('#pv-msg')).toHaveText('Please use your company email address.');
   await expect(page.locator('#pv-form')).toBeVisible();
   await expect(page.locator('#pv-done')).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Send application' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Send request' })).toBeEnabled();
 });
 
 test('/book/ without a pass asks for the code and calls nothing', async ({ page }) => {
@@ -277,6 +278,21 @@ for (const page_ of ['/preview/', '/book/']) {
     const nav = page.locator('footer.chrome-foot nav');
     await expect(nav.locator('a').first()).toBeVisible();
     expect(await nav.locator('a').evaluateAll((a) => a.map((x) => x.getAttribute('href')))).toEqual(
-      ['/about/', '/privacy/', '/terms/', '/members/', 'https://www.linkedin.com/in/salams', 'mailto:abdus@sfdc24.com']);
+      ['/about/', '/privacy/', '/terms/', '/members/', 'https://www.linkedin.com/in/salams', '/preview/?want=talk#apply']);
   });
 }
+
+test('a link can ask for one choice on the form, and that choice is what the desk receives', async ({ page }) => {
+  const posts = [];
+  await serve(page, { desk: DESK, onDesk: (request) => { posts.push(JSON.parse(request.postData())); return { ok: true }; } });
+  await page.goto(SITE + '/preview/?want=talk#apply');
+  await expect(page.getByLabel('What are you looking for?')).toHaveValue('talk');
+  await fillApplication(page);
+  await page.getByRole('button', { name: 'Send request' }).click();
+  await expect(page.locator('#pv-done')).toBeVisible();
+  expect(posts.length).toBe(1);
+  expect(posts[0].want).toBe('talk');
+
+  await page.goto(SITE + '/preview/?want=%3Cscript%3E#apply');
+  await expect(page.getByLabel('What are you looking for?')).toHaveValue('preview');
+});

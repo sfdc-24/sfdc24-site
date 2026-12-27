@@ -132,6 +132,13 @@
     <h2 id="pv-apply-title">Apply for a guest pass</h2>
     <p class="intro">Four questions. We read every application and approve people we can tell are real and have a genuine interest. Nothing is sent to you unless you are approved.</p>
     <form class="pv-form" id="pv-form" method="post" action="/preview/" novalidate>
+      <label for="pv-want">What are you looking for?</label>
+      <select id="pv-want" name="want">
+        <option value="preview">A guest pass for the January preview</option>
+        <option value="talk">A conversation with the team</option>
+        <option value="consulting">Help with a Salesforce or AI project</option>
+      </select>
+
       <label for="pv-email">Company email
         <span class="hint">Your work address. Personal addresses such as Gmail or Outlook cannot be used.</span></label>
       <input id="pv-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" spellcheck="false">
@@ -152,7 +159,7 @@
       <input id="pv-experience" name="experience" type="text" maxlength="500">
 
       <label for="pv-interest">What is your interest in AI?
-        <span class="hint">A sentence or two, in plain words. What would you want Rigel to help you with?</span></label>
+        <span class="hint">A sentence or two, in plain words. What would you want help with? Add any notes for the team here.</span></label>
       <textarea id="pv-interest" name="interest" required minlength="20" maxlength="800"></textarea>
 
       <div class="trap" aria-hidden="true">
@@ -160,13 +167,13 @@
         <input id="pv-website" name="website" type="text" tabindex="-1" autocomplete="off">
       </div>
 
-      <p class="fine">By applying you agree that SFDC24 may email you about this preview, and that sessions are recorded for research as described above.</p>
-      <button class="pv-btn" type="submit" id="pv-send">Send application</button>
+      <p class="fine">By sending this you agree that SFDC24 may email you about your request, and that preview sessions are recorded for research as described above.</p>
+      <button class="pv-btn" type="submit" id="pv-send">Send request</button>
       <p class="pv-msg" id="pv-msg" role="status" hidden></p>
     </form>
     <div class="pv-form pv-done" id="pv-done" tabindex="-1" hidden>
-      <h3>Thank you. Your application is in.</h3>
-      <p>A person reads every application. If you are approved, an email from SFDC24 arrives at your company address with your personal booking link.</p>
+      <h3>Thank you. Your request is in.</h3>
+      <p>A person reads every request. If you asked for a guest pass and are approved, an email from SFDC24 arrives at your company address with your personal booking link. For anything else, the reply comes to the same address.</p>
       <p class="mute">Nothing else is sent to you, and your address is used for this preview only.</p>
     </div>
     <p class="pv-small">Already approved? Open the booking link in your email. It is your pass.</p>
@@ -187,7 +194,7 @@
       </span>
       <span class="chrome-foot-contact">
         <a href="https://www.linkedin.com/in/salams" class="chrome-linkedin" aria-label="LinkedIn" title="LinkedIn (opens in a new tab)" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96C2 21.32 2.69 22 3.55 22h16.9c.86 0 1.55-.68 1.55-1.52V3.52C22 2.68 21.31 2 20.45 2zM7.93 18.75H4.98V9.2h2.95v9.55zM6.45 7.9a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42zm12.3 10.85H15.8V14.1c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.73H9.51V9.2h2.83v1.3h.04c.4-.76 1.36-1.56 2.79-1.56 2.99 0 3.58 1.97 3.58 4.53v5.28z"/></svg></a>
-        <a href="mailto:abdus@sfdc24.com">abdus@sfdc24.com</a>
+        <a href="/preview/?want=talk#apply">Contact</a>
       </span>
     </nav>
 </footer>

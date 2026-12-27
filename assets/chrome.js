@@ -313,7 +313,7 @@
     if (!isOps()) {
       links.push(
         ["https://www.linkedin.com/in/salams", "LinkedIn", "", "contact"],
-        ["mailto:abdus@sfdc24.com", "abdus@sfdc24.com", "", "contact"]
+        ["/preview/?want=talk#apply", "Contact", "", "contact"]
       );
     }
     return links;

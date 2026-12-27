@@ -900,6 +900,20 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
 /* ---- Solve it today + Why SFDC24 (launch refresh, 2026-11-23) ----
    Same tokens and card language as the poster below. Every figure in .why-now
    is a verified fact-sheet figure with its publisher and date beside it. */
+.rp{padding:clamp(40px,5.5vw,72px) 24px;background:var(--paper);border-bottom:1px solid var(--rule)}
+.rp-in{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.rp .sh-kicker{color:var(--accent);margin-bottom:10px}
+.rp h2{font-family:var(--display);font-weight:600;color:var(--ink);font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.15;margin:0 0 14px}
+.rp-lede{margin:0 0 22px;color:var(--ink);line-height:1.55;max-width:34rem}
+.rp-actions{margin:0;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.rp-btn{display:inline-block;background:var(--accent);color:#fff;font:600 1rem/1.1 var(--ui);padding:14px 22px;border-radius:6px;text-decoration:none}
+.rp-btn:hover{background:#084f96}
+.rp-btn:focus-visible,.rp-more:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.rp-more{color:var(--accent);font-weight:600}
+.rp-video{margin:0}
+.rp-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#191919;border-radius:10px}
+.rp-video figcaption{margin-top:8px;color:var(--mute);font-size:.9rem}
+@media (max-width:860px){.rp-in{grid-template-columns:1fr}.rp-video{order:-1}}
 .sv{padding:clamp(44px,6vw,80px) 24px clamp(32px,5vw,56px);background:var(--soft)}
 .sv-in,.why-in{max-width:1080px;margin:0 auto}
 .sv-head,.why-head{text-align:center;margin:0 0 28px}
@@ -1091,8 +1105,8 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
       <p class="hero-sub">Rigel, our AI solution consultant, takes enterprise teams from legacy systems to a Salesforce plan in one governed call.</p>
       <div class="sh-actions">
         <a class="sh-btn" href="/demo/">Book a live demo</a>
-        <a class="sh-ghost" href="mailto:abdus@sfdc24.com">Talk to the founder</a>
-        <a class="sh-ghost" href="/intake/">Join the pilot or ask about consulting</a>
+        <a class="sh-ghost" href="/preview/?want=talk#apply">Talk to the founder</a>
+        <a class="sh-ghost" href="/preview/?want=consulting#apply">Join the pilot or ask about consulting</a>
       </div>
       <p class="caveat">Assessment, automation and AI enablement &middot; solution architecture</p>
 
@@ -1126,6 +1140,28 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
     </section>
   </div>
   <!-- /.hero -->
+
+  <!-- Research preview (owner, 2026-12-27): the one-minute video and the way in to
+       the January guest passes. Public, for visitors and members alike. The
+       anchor #research-preview is the link he shares. -->
+  <section class="rp" id="research-preview" aria-labelledby="rp-title">
+    <div class="rp-in">
+      <div class="rp-copy">
+        <p class="sh-kicker">Research preview &middot; January 2027</p>
+        <h2 id="rp-title">Talk to Rigel in January. Help make it better.</h2>
+        <p class="rp-lede">100 guest passes, three 10-minute sessions each. It is research on software still being built: your feedback goes into Rigel before the next round. Apply now. Booking opens January 2.</p>
+        <p class="rp-actions"><a class="rp-btn" href="/preview/#apply">Apply for a guest pass</a>
+          <a class="rp-more" href="/preview/">How the preview works</a></p>
+      </div>
+      <figure class="rp-video">
+        <video controls preload="none" playsinline poster="/assets/preview/video-poster.jpg" width="1280" height="720">
+          <source src="/assets/preview/rigel-preview.mp4" type="video/mp4">
+          <track kind="captions" src="/assets/preview/captions.vtt" srclang="en" label="English">
+        </video>
+        <figcaption>One minute on Rigel, how it was built, and how the preview works.</figcaption>
+      </figure>
+    </div>
+  </section>
 
   <!-- Solve it today (launch refresh, 2026-11-23): the business value at a
        glance. Discovery, assessment, planning and the sketch are live in the
@@ -1265,7 +1301,7 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
         </div>
       </div>
 
-      <p class="why-cta"><a class="sh-btn sv-btn" href="/demo/">Book a live demo</a> <a class="why-link" href="mailto:abdus@sfdc24.com">Talk to the founder</a></p>
+      <p class="why-cta"><a class="sh-btn sv-btn" href="/demo/">Book a live demo</a> <a class="why-link" href="/preview/?want=talk#apply">Talk to the founder</a></p>
       <p class="why-fine">Built for large enterprise and institutional teams. Independent, and not affiliated with Salesforce, Inc.</p>
     </div>
   </section>
@@ -1970,7 +2006,7 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
       <div class="noscript">
         <p>The chat above needs JavaScript, which is switched off in this
         browser — so it will not answer you. Nothing is wrong with your setup.</p>
-        <p>Write to <a href="mailto:abdus@sfdc24.com">abdus@sfdc24.com</a> and
+        <p>Write to abdus@sfdc24.com and
         say what is happening in your org, who it affects, and what your team
         currently does to work around it. That reaches the same person.</p>
       </div>
@@ -2030,7 +2066,7 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
       </span>
       <span class="chrome-foot-contact">
         <a href="https://www.linkedin.com/in/salams" class="chrome-linkedin" aria-label="LinkedIn" title="LinkedIn (opens in a new tab)" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96C2 21.32 2.69 22 3.55 22h16.9c.86 0 1.55-.68 1.55-1.52V3.52C22 2.68 21.31 2 20.45 2zM7.93 18.75H4.98V9.2h2.95v9.55zM6.45 7.9a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42zm12.3 10.85H15.8V14.1c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.73H9.51V9.2h2.83v1.3h.04c.4-.76 1.36-1.56 2.79-1.56 2.99 0 3.58 1.97 3.58 4.53v5.28z"/></svg></a>
-        <a href="mailto:abdus@sfdc24.com">abdus@sfdc24.com</a>
+        <a href="/preview/?want=talk#apply">Contact</a>
       </span>
     </nav>
 
@@ -3050,8 +3086,8 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
       row.appendChild(again);
     }
     var mail=document.createElement("a");
-    mail.className="btn quiet"; mail.href="mailto:abdus@sfdc24.com";
-    mail.textContent="Email us instead";
+    mail.className="btn quiet"; mail.href="/preview/?want=talk#apply";
+    mail.textContent="Use the contact form";
     row.appendChild(mail);
     wrap.appendChild(p); wrap.appendChild(row);
     tape.appendChild(wrap);

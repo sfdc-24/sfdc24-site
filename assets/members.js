@@ -27,7 +27,7 @@
   var KEY = "sfdc24_member";
   var MAX_HOURS = 12;
   var CONFIG_URL = "/data/members.json";
-  var CONTACT = "mailto:abdus@sfdc24.com?subject=SFDC24%20membership";
+  var CONTACT = "/preview/?want=talk#apply";
   var PUBLIC = ["/", "/about/", "/privacy/", "/terms/", "/demo/", "/intake/", "/members/", "/preview/"];
   var APP = ["/guest/", "/book/", "/present/", "/conference/", "/conferences/room/", "/listen/", "/stream/", "/voice/",
     "/experience/", "/p/"];

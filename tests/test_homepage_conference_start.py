@@ -104,7 +104,8 @@ class HomepageConferenceTeaser(unittest.TestCase):
         self.assertNotIn("not affiliated with, endorsed by, or sponsored by Salesforce", footer)
         self.assertNotIn("chrome-disclaimer", footer)
         self.assertNotIn("data-no-disclaimer", text)
-        self.assertIn('href="mailto:abdus@sfdc24.com"', footer)
+        self.assertIn('href="/preview/?want=talk#apply"', footer)
+        self.assertNotIn("mailto:", footer)
         about = HOME.parent / "about" / "index.html"
         self.assertIn(
             "not affiliated with, endorsed by, or sponsored by Salesforce",

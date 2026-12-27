@@ -66,6 +66,17 @@
     });
   button.disabled = true;
 
+  // A link elsewhere on the site may ask for one choice: /preview/?want=talk#apply
+  (function () {
+    var asked = "";
+    try { asked = new URLSearchParams(location.search).get("want") || ""; } catch (error) { asked = ""; }
+    var choice = form.elements.want;
+    if (!choice || !asked) return;
+    for (var i = 0; i < choice.options.length; i++) {
+      if (choice.options[i].value === asked) { choice.selectedIndex = i; return; }
+    }
+  })();
+
   function check() {
     var email = value("email");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return {field: "email", text: SAY.email};
@@ -92,6 +103,7 @@
       role: value("role"),
       experience: detail ? level + ": " + detail : level,
       interest: value("interest"),
+      want: value("want") || "preview",
       website: value("website"),
       elapsed_ms: Date.now() - opened,
       source: location.hostname
