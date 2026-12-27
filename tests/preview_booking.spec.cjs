@@ -349,3 +349,26 @@ test('the preview video is a streamable MP4 the pages can show, with its words i
   await expect(words).toContainText('All sessions are recorded for research.');
   await noViolations(page);
 });
+
+// On a phone neither page scrolls sideways: the empty booking page, the booking page with its
+// days, times and a booked session listed, and the request form. (The first cut of /book/ was
+// 40px too wide at 320px: its main had padding outside a full width.)
+for (const width of [320, 390]) {
+  test(`the booking page with times and a booked session, and the request form, fit ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.clock.setFixedTime(OPEN_DAY);
+    await serve(page, {
+      onBook: () => ({ status: 200, body: { tz: 'America/Toronto', yours: [SLOTS[1]], slots: [SLOTS[2], SLOTS[3]] } }),
+    });
+    const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    await page.goto(SITE + '/book/');
+    await expect(page.locator('#bk-enter-form')).toBeVisible();
+    expect(await sideways()).toBeLessThanOrEqual(0);
+    await page.goto(SITE + '/book/#' + CODE);
+    await expect(page.locator('#bk-days .bk-day')).toHaveCount(2);
+    expect(await sideways()).toBeLessThanOrEqual(0);
+    await page.goto(SITE + '/preview/');
+    await expect(page.getByRole('button', { name: 'Send request' })).toBeVisible();
+    expect(await sideways()).toBeLessThanOrEqual(0);
+  });
+}
