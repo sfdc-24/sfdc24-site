@@ -6,6 +6,10 @@
  *
  * The body is sent as text/plain on purpose: that is a "simple" request, so the browser sends it
  * without a preflight, which the desk's host does not answer.
+ *
+ * Once the desk has accepted a request, the same details are also posted to Salesforce Web-to-Lead,
+ * so the request is a Lead in the company's own Salesforce org (leadOrg in /data/guest-desk.json;
+ * absent, nothing is sent). That post is never waited for: the desk's copy is the one a person reviews.
  */
 (function () {
   "use strict";
@@ -17,7 +21,9 @@
   var done = document.getElementById("pv-done");
   var opened = Date.now();
   var deskUrl = "";
+  var leadOrg = "";
   var sending = false;
+  var LEAD_URL = "https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8";
 
   var SAY = {
     closed: "Applications are not open yet. Please come back shortly.",
@@ -53,10 +59,42 @@
     return "";
   }
 
+  function orgId(text) {
+    // A Salesforce organization id, 15 or 18 characters. Anything else: no Lead is sent.
+    return /^00D[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?$/.test(String(text || "")) ? String(text) : "";
+  }
+
+  function sendLead(body, wanted) {
+    // After the desk's yes only, once (the form is hidden by then), and never for the hidden field a
+    // person cannot fill. The form asks for no name or company: the address gives both.
+    if (!leadOrg || body.website) return;
+    try {
+      var at = body.email.lastIndexOf("@");
+      var fields = new URLSearchParams();
+      fields.set("oid", leadOrg);
+      fields.set("last_name", (body.email.slice(0, at) || body.email).slice(0, 80));
+      fields.set("company", (body.email.slice(at + 1) || "Not given").slice(0, 255));
+      fields.set("email", body.email);
+      fields.set("title", body.role.slice(0, 128));
+      fields.set("lead_source", "sfdc24.com");
+      fields.set("description", ["Request: " + wanted, "Experience with AI: " + body.experience,
+        "Interest in AI: " + body.interest, "Sent from: " + body.source + "/preview/"].join("\n"));
+      fetch(LEAD_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: fields,
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        keepalive: true
+      }).catch(function () { /* the desk has the request */ });
+    } catch (error) { /* the desk has the request */ }
+  }
+
   fetch("/data/guest-desk.json", {cache: "no-store"})
     .then(function (response) { return response.ok ? response.json() : {}; })
     .then(function (data) {
       deskUrl = deskAddress(data && data.serviceUrl);
+      leadOrg = orgId(data && data.leadOrg);
       if (!deskUrl) say(SAY.closed, "");
       busy(false);
     })
@@ -108,6 +146,8 @@
       elapsed_ms: Date.now() - opened,
       source: location.hostname
     };
+    var choice = form.elements.want;
+    var wanted = choice && choice.selectedIndex >= 0 ? choice.options[choice.selectedIndex].text : body.want;
     busy(true);
     say(SAY.wait, "");
     fetch(deskUrl, {
@@ -125,6 +165,7 @@
       .then(function (answer) {
         busy(false);
         if (answer && answer.ok) {
+          sendLead(body, wanted);
           form.hidden = true;
           say("", "");
           done.hidden = false;
