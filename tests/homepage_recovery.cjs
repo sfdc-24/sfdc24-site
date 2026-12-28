@@ -408,8 +408,8 @@ test('12s: the slow panel offers email only, never a retry that cannot fire', ()
     'no button at 12s: busy is still true, so a retry would clear the panel and do nothing');
 
   const mail = descendants(panel).find((n) => n.tagName === 'a');
-  assert.ok(mail && String(mail.href).startsWith('mailto:'),
-    'the 12s state must still offer the email exit');
+  assert.ok(mail && String(mail.href) === '/preview/?want=talk#apply',
+    'the 12s state must still offer the contact form exit');
 
   assert.equal(h.requests.length, 1, 'showing the slow panel must not issue a second request');
 });
@@ -444,8 +444,8 @@ test('45s: an unknown outcome offers email only and never sends twice', () => {
   assert.equal(buttons.length, 0,
     'a client timeout cannot prove backend termination, so it must not expose retry');
   const mail = descendants(panel).find((n) => n.tagName === 'a');
-  assert.ok(mail && String(mail.href).startsWith('mailto:'),
-    'an unknown outcome must retain the email exit');
+  assert.ok(mail && String(mail.href) === '/preview/?want=talk#apply',
+    'an unknown outcome must retain the contact form exit');
   assert.equal(h.callbackAlive(first), true,
     'the original callback stays alive so a genuinely slow answer can still arrive');
 
@@ -523,8 +523,8 @@ test('a transport error after 45s withdraws the promise that waiting can still h
   assert.match(copy, /can no longer receive the original answer/i);
   assert.equal(descendants(panel).filter((n) => n.tagName === 'button').length, 0,
     'the original backend outcome is still unknown, so retry remains forbidden');
-  assert.ok(descendants(panel).find((n) => n.tagName === 'a' && String(n.href).startsWith('mailto:')),
-    'email remains the honest recovery path');
+  assert.ok(descendants(panel).find((n) => n.tagName === 'a' && String(n.href) === '/preview/?want=talk#apply'),
+    'the contact form remains the honest recovery path');
   h.ask('explain our entitlement checks');
   assert.equal(h.requests.length, 1, 'the transition never issues a second request');
 });
@@ -575,6 +575,6 @@ test('Enter before triage is ready is stamped once triage arrives', () => {
 test('the page works with no JavaScript at all', () => {
   const noscript = html.match(/<noscript>([\s\S]*?)<\/noscript>/i);
   assert.ok(noscript, 'the homepage must carry a noscript fallback');
-  assert.match(noscript[1], /mailto:[^"']+/,
+  assert.match(noscript[1], /abdus@sfdc24\.com/,
     'with scripting off, the only way to reach a human must still be on the page');
 });

@@ -47,6 +47,8 @@ const OG_SHA256 = 'fe1ef30feeb82373d199b0a9a6e0fd160208c8417f6b237d5487dfed733b8
 
 const REPO = path.join(__dirname, '..');
 const CONTACT_EMAIL = 'abdus@sfdc24.com';
+// Owner, 2026-12-27: no call to action opens an email. Every contact link leads to the one form.
+const CONTACT_FORM = '/preview/?want=talk#apply';
 
 // Owner, 2026-10-09: this exact sentence is the only prose allowed to name him.
 // Since 2026-11-05 it lives in page bodies (About, Releases), never in a footer.
@@ -445,15 +447,17 @@ test('the public agent nicknames are Clay and Cody, in page source and at runtim
   }
 });
 
-test('every chrome footer keeps the LinkedIn link and the contact email', () => {
+test('every chrome footer keeps the LinkedIn link and the contact form link, and no email link', () => {
   const chrome = fs.readFileSync(path.join(REPO, 'assets/chrome.js'), 'utf8');
-  assert.ok(chrome.includes(`mailto:${CONTACT_EMAIL}`), 'chrome.js footer lost the contact email');
+  assert.ok(chrome.includes(CONTACT_FORM), 'chrome.js footer lost the contact form link');
+  assert.ok(!chrome.includes('mailto:'), 'chrome.js footer opens an email again (owner, 2026-12-27)');
   assert.ok(chrome.includes('https://www.linkedin.com/in/salams'), 'chrome.js footer lost LinkedIn');
   for (const page of PAGES) {
     const html = readPage(page);
     const footer = (html.match(/<footer class="chrome-foot"[\s\S]*?<\/footer>/i) || [''])[0];
     if (!footer.includes('chrome-foot-contact')) continue;
-    assert.ok(footer.includes(`mailto:${CONTACT_EMAIL}`), `${page} footer lost the contact email`);
+    assert.ok(footer.includes(CONTACT_FORM), `${page} footer lost the contact form link`);
+    assert.ok(!footer.includes('mailto:'), `${page} footer opens an email again (owner, 2026-12-27)`);
     assert.ok(footer.includes('linkedin.com/in/salams'), `${page} footer lost LinkedIn`);
   }
 });
@@ -609,7 +613,7 @@ test('Method holds experimental inference for go-to-market', () => {
   assert.match(cab, /Footer-only/, 'cabinet.js dropped the footer-only lock');
   const homeFoot = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8');
   assert.doesNotMatch(homeFoot, /<a href="#">Board<\/a>/, 'homepage footer grew Board back (owner, 2026-09-25)');
-  assert.match(homeFoot, /<a href="mailto:abdus@sfdc24\.com">/, 'homepage footer lost the email');
+  assert.match(homeFoot, /<a href="\/preview\/\?want=talk#apply">Contact<\/a>/, 'homepage footer lost the contact form link');
   assert.match(homeFoot, /<a href="\/method\/">Method<\/a>/, 'homepage footer lost Method');
   assert.doesNotMatch(homeFoot, /<a href="\/history\/">History<\/a>/, 'homepage footer must not expose History');
   assert.match(homeFoot, /<a href="\/ops\/">Ops<\/a>/, 'homepage footer lost Ops');
@@ -659,7 +663,7 @@ test('visitor pages inherit homepage chrome tokens; no mid-page Salesforce demo 
     assert.match(html, /assets\/chrome\.css/, `${rel} does not load chrome.css`);
     assert.match(html, /assets\/chrome\.js/, `${rel} does not load chrome.js`);
     assert.doesNotMatch(html, /<a href="\/">Board<\/a>/, `${rel} footer grew Board back (owner, 2026-09-25)`);
-    assert.match(html, /<a href="mailto:abdus@sfdc24\.com">/, `${rel} footer lost the email`);
+    assert.match(html, /<a href="\/preview\/\?want=talk#apply">Contact<\/a>/, `${rel} footer lost the contact form link`);
     assert.match(html, /<a href="\/method\/">Method<\/a>/, `${rel} footer lost Method`);
     assert.doesNotMatch(html, /<a href="\/history\/">History<\/a>/, `${rel} footer must not expose History`);
     assert.match(html, /<a href="\/ops\/">Ops<\/a>/, `${rel} footer lost Ops`);
@@ -1309,10 +1313,12 @@ test('no page claims a live org is being scored', () => {
 test('he is still reachable — this guard must not remove the contact', () => {
   const html = readPage('index.html');
   assert.ok(
-    html.includes(`mailto:${CONTACT_EMAIL}`),
-    'the homepage must still offer the contact email. Stripping the person is not the goal; '
+    html.includes(CONTACT_FORM),
+    'the homepage must still offer a way to reach him. Stripping the person is not the goal; '
     + 'selling the capability instead of the person is.',
   );
+  assert.ok(!html.includes('mailto:'), 'the homepage opens an email again (owner, 2026-12-27: every contact leads to the form)');
+  assert.ok(html.includes(CONTACT_EMAIL), 'with scripting off the address must still be readable on the page');
 });
 
 test('structured data is a WebSite with a person as author, not a priced service', () => {

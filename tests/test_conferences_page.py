@@ -22,7 +22,7 @@ PRIOR_MEASURED = 154741
 # 4056 -> 4296 (2026-11-08): the Content-Security-Policy meta tag every page now carries (tools/site_csp.py).
 # 4338 -> 4295 (2026-11-23): the intro names the host; the status says guests join by invitation.
 # 4295 -> 4294 (2026-11-23): the host name is Rigel.
-MEASURED_WEIGHT = 4337  # +43: the members.js tag (front of house, 2026-12-02)
+MEASURED_WEIGHT = 4332  # -5: the contact links lead to the form, not an email (owner, 2026-12-27)
 DISCLAIMER = (
     "sfdc24.com is an independent community resource for Salesforce customers, "
     "consultants and developers, run by Abdus Salam, a certified Salesforce "
@@ -83,7 +83,8 @@ class ConferencesPage(unittest.TestCase):
         self.assertEqual(self.main.count("<li>"), 4)
 
     def test_one_contact_and_no_live_room_controls(self):
-        self.assertEqual(self.main.count('href="mailto:abdus@sfdc24.com"'), 1)
+        self.assertEqual(self.main.count('href="/preview/?want=talk#apply"'), 1)
+        self.assertNotIn("mailto:", self.main)
         self.assertIn('id="conference-contact"', self.main)
         for banned in (
             'id="conference-start"',

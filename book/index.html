@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="cobalt">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://conference-guest-96522051727.us-central1.run.app; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Unlisted on purpose: noindex, and this path is not listed in sitemap.xml. A guest arrives by the link in the approval email. -->
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Book your sessions with Rigel</title>
+<meta name="description" content="Book your research preview sessions with Rigel. For approved guests.">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/assets/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/chrome.css">
+<link rel="stylesheet" href="/assets/preview.css">
+</head>
+<body class="sitefoot bk" data-chrome-section="Preview" data-chrome-ask="off">
+<header class="masthead chrome-bar">
+  <a class="mark chrome-mark" href="/" data-live-brand="1" title="America/Toronto">SFDC</a>
+  <span class="where">Book a session</span>
+</header>
+<main id="book">
+  <p class="kicker">Rigel research preview &middot; January 2027</p>
+  <h1>Book your sessions with Rigel</h1>
+  <p class="lede">Your pass covers three sessions of 10 minutes each. Booking opens on January 2, 2027. Pick times that suit you; all times are Eastern (Toronto).</p>
+
+  <p class="pv-msg" id="bk-msg" role="status" hidden></p>
+
+  <section id="bk-enter" hidden aria-labelledby="bk-enter-title">
+    <h2 id="bk-enter-title">Open your pass</h2>
+    <form class="bk-card bk-field" id="bk-enter-form" method="post" action="/book/" autocomplete="off" novalidate>
+      <label for="bk-code">Your pass code
+        <span class="hint">It is in your approval email, and so is a link that opens this page with the code already filled in.</span></label>
+      <input id="bk-code" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="40">
+      <p><button class="pv-btn" type="submit">Continue</button></p>
+      <p class="pv-small">No pass yet? <a href="/preview/">Apply for the research preview</a>.</p>
+    </form>
+  </section>
+
+  <section id="bk-yours-box" hidden aria-labelledby="bk-yours-title">
+    <h2 id="bk-yours-title">Your booked sessions</h2>
+    <div class="bk-card">
+      <ul class="bk-yours" id="bk-yours"></ul>
+    </div>
+    <p class="pv-small">At your time, open your Join link. It is also in the calendar invite. The door opens at the booked time and stays open for 15 minutes.</p>
+  </section>
+
+  <section id="bk-pick" hidden aria-labelledby="bk-pick-title">
+    <h2 id="bk-pick-title">Pick a time</h2>
+    <div class="bk-card">
+      <div class="bk-days" id="bk-days" role="group" aria-label="Day"></div>
+      <div class="bk-times" id="bk-times" role="group" aria-label="Time"></div>
+      <form class="bk-confirm bk-field" id="bk-confirm" method="post" action="/book/" hidden novalidate>
+        <p id="bk-chosen"></p>
+        <label for="bk-email">Email for the calendar invite
+          <span class="hint">Google Calendar sends the invite, with your Join link, to this address.</span></label>
+        <input id="bk-email" type="email" required maxlength="254" autocomplete="email" inputmode="email" spellcheck="false">
+        <p><button class="pv-btn" type="submit" id="bk-go">Book this time</button></p>
+      </form>
+    </div>
+    <p class="pv-small">Times are shown up to a week ahead, every day from 9:00 AM to 5:00 PM Eastern. New days appear each morning.</p>
+  </section>
+
+  <section id="bk-how" aria-labelledby="bk-how-title">
+    <h2 id="bk-how-title">How a session works</h2>
+    <ol class="bk-steps">
+      <li>Use a laptop or desktop with a microphone, in Chrome or Edge. A quiet room helps.</li>
+      <li>At your booked time, open your Join link and allow the microphone when the browser asks.</li>
+      <li>Say hello. Ask Rigel about your own business, as you would ask a consultant. You can interrupt at any time.</li>
+      <li>Rigel shares a screen: slides, a spreadsheet, and a sample Salesforce org.</li>
+      <li>The session ends at 10 minutes. Before it does, Rigel asks what you thought. Be blunt.</li>
+    </ol>
+    <p class="pv-small">Sessions are recorded for research and deleted after 30 days. You may join without the video recording; a transcript is still kept. Please leave out anything confidential. <a href="/privacy/">Privacy</a>.</p>
+    <p class="pv-small">Something not working, or need to change a time? Use <a href="/preview/?want=talk#apply">the contact form</a>.</p>
+  </section>
+  <p class="pv-small">SFDC24: assessment, automation, and AI enablement. Independent, and not affiliated with Salesforce, Inc.</p>
+  <noscript><p class="pv-msg bad">This page needs JavaScript to show the times.</p></noscript>
+</main>
+<footer class="chrome-foot">
+    <nav aria-label="Footer">
+      <span class="chrome-foot-main">
+        <a href="/method/">Method</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+        <a href="/about/">About</a>
+        <a href="/ops/">Ops</a>
+        <a href="/delivery/">Delivery</a>
+        <a href="/conference/?room=workshop">Conferences</a>
+      </span>
+      <span class="chrome-foot-contact">
+        <a href="https://www.linkedin.com/in/salams" class="chrome-linkedin" aria-label="LinkedIn" title="LinkedIn (opens in a new tab)" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96C2 21.32 2.69 22 3.55 22h16.9c.86 0 1.55-.68 1.55-1.52V3.52C22 2.68 21.31 2 20.45 2zM7.93 18.75H4.98V9.2h2.95v9.55zM6.45 7.9a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42zm12.3 10.85H15.8V14.1c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.73H9.51V9.2h2.83v1.3h.04c.4-.76 1.36-1.56 2.79-1.56 2.99 0 3.58 1.97 3.58 4.53v5.28z"/></svg></a>
+        <a href="/preview/?want=talk#apply">Contact</a>
+      </span>
+    </nav>
+</footer>
+<script src="/assets/book.js" defer></script>
+<script src="/assets/chrome.js" defer></script>
+</body>
+</html>

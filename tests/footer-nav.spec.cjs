@@ -20,8 +20,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 // Owner: navigation left; the LinkedIn icon and existing email right; no History.
-const EXPECTED = ['Method', 'Privacy', 'Terms', 'About', 'Ops', 'Delivery', 'Conferences', '', 'abdus@sfdc24.com'];
-const HREFS = ['/method/', '/privacy/', '/terms/', '/about/', '/ops/', '/delivery/', '/conference/?room=workshop', 'https://www.linkedin.com/in/salams', 'mailto:abdus@sfdc24.com'];
+const EXPECTED = ['Method', 'Privacy', 'Terms', 'About', 'Ops', 'Delivery', 'Conferences', '', 'Contact'];
+const HREFS = ['/method/', '/privacy/', '/terms/', '/about/', '/ops/', '/delivery/', '/conference/?room=workshop', 'https://www.linkedin.com/in/salams', '/preview/?want=talk#apply'];
 const NAV_COUNT = 7;
 // /ops stays on role titles: no personal contact, name or address (#260, assets/chrome.js footerLinks).
 // Its footer is the navigation alone, rendered and static. This test still expected the contact
@@ -49,7 +49,7 @@ async function expectFooter(nav) {
   await expect(linkedin).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(linkedin.locator('svg')).toHaveAttribute('aria-hidden', 'true');
   await expect(linkedin.locator('svg')).toHaveAttribute('focusable', 'false');
-  await expect(nav.getByRole('link', { name: 'abdus@sfdc24.com' })).not.toHaveAttribute('target', '_blank');
+  await expect(nav.getByRole('link', { name: 'Contact', exact: true })).not.toHaveAttribute('target', '_blank');
 }
 
 for (const page_ of ['/', '/about/', '/delivery/', '/intake/', '/method/', '/history/', '/privacy/', '/terms/', '/projects/',
@@ -183,7 +183,7 @@ test('chrome.js adds no footer paragraph, even where the markup has no footer', 
   await expect(foot).toHaveCount(1);
   await expect(foot.locator('.chrome-disclaimer, p')).toHaveCount(0);
   expect(await foot.innerText()).not.toMatch(NARRATIVE);
-  await expect(foot.getByRole('link', { name: 'abdus@sfdc24.com' })).toHaveAttribute('href', 'mailto:abdus@sfdc24.com');
+  await expect(foot.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/preview/?want=talk#apply');
 });
 
 test('the homepage footer is still right after the polish pass has run', async ({ page }) => {

@@ -80,6 +80,6 @@ for (const width of [320, 390, 768, 1280]) {
     await page.locator('.hist-row').first().click();
     expect(page.url()).toBe(before);
     expect(page.context().pages()).toHaveLength(1);
-    await expect(page.locator('footer nav a', {hasText:'abdus@sfdc24.com'})).toHaveAttribute('href','mailto:abdus@sfdc24.com');
+    await expect(page.locator('footer nav a', {hasText:'Contact'})).toHaveAttribute('href','/preview/?want=talk#apply');
   });
 }

@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-const VISITOR_NAV = ['/about/', '/privacy/', '/terms/', '/members/', 'https://www.linkedin.com/in/salams', 'mailto:abdus@sfdc24.com'];
+const VISITOR_NAV = ['/about/', '/privacy/', '/terms/', '/members/', 'https://www.linkedin.com/in/salams', '/preview/?want=talk#apply'];
 
 for (const page_ of ['/', '/about/', '/privacy/', '/terms/', '/members/', '/demo/', '/intake/']) {
   test(`a visitor reads ${page_} and its footer lists only the public pages`, async ({ page }) => {

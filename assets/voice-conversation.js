@@ -989,10 +989,10 @@
         email.focus();
         attn(email);
         // Public visitors off: an invited visitor signs in as before; anyone else is given the practice's
-        // published contact (the footer's address, assets/chrome.js), not a dead end.
+        // published contact (the footer's Contact link to the request form, assets/chrome.js), not a dead end.
         say(publicOn ? "Enter your email to start. We will send you a six-digit code."
                      : "Voice conversations are by invitation for now. Invited? Sign in with your email. " +
-                       "Otherwise, write to abdus@sfdc24.com.");
+                       "Otherwise, ask for an invitation with the Contact link at the foot of this page.");
         return;
       }
       var media = navigator.mediaDevices;

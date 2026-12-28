@@ -323,7 +323,7 @@ test('with public visitors off, an invited visitor can sign in and anyone else g
   await load(page, { signedIn: false });
   await page.locator('[data-vc-start]').click();
   await expect(page.locator('[data-vc-status]')).toHaveText(
-    'Voice conversations are by invitation for now. Invited? Sign in with your email. Otherwise, write to abdus@sfdc24.com.');
+    'Voice conversations are by invitation for now. Invited? Sign in with your email. Otherwise, ask for an invitation with the Contact link at the foot of this page.');
   await expect(page.locator('[data-vc-signin]')).toBeVisible();
   await expect(page.locator('[data-vc-consent]')).toBeHidden();
 });

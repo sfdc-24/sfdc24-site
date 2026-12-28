@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-02T19:31:53Z",
+  "built": "2026-12-27T23:54:03Z",
   "scope": "homepage",
   "paths": {
     "home": "index.html",
@@ -78,7 +78,7 @@
       "id": "check note human",
       "text": "Verified — no live system was read",
       "present": true,
-      "offset": 150724,
+      "offset": 153192,
       "where": "checkReply"
     },
     {
@@ -101,49 +101,49 @@
     },
     {
       "text": ">Move into Salesforce without missing a beat</h1>\n      <p class=",
-      "offset": 59251,
+      "offset": 60456,
       "org_noun": true,
       "first_person": false
     },
     {
       "text": ">Move your customer data to Salesforce</h3>\n        <ol class=",
-      "offset": 62306,
+      "offset": 64817,
       "org_noun": true,
       "first_person": false
     },
     {
       "text": ">The governed layer between where you are and Salesforce</h2>\n        <p class=",
-      "offset": 65041,
+      "offset": 67552,
       "org_noun": true,
       "first_person": false
     },
     {
       "text": ">Salesforce, Q4 FY26 results, Feb 2026</a></cite>\n        </li>\n        <li>\n          <span class=",
-      "offset": 69225,
+      "offset": 71736,
       "org_noun": true,
       "first_person": false
     },
     {
       "text": ">Salesforce focus</p>\n        <p class=",
-      "offset": 119270,
+      "offset": 121783,
       "org_noun": true,
       "first_person": false
     },
     {
       "text": "one handover between two named teams, not an org-wide ownership redesign",
-      "offset": 156480,
+      "offset": 158948,
       "org_noun": true,
       "first_person": false
     },
     {
       "text": ", match:/\\bapp\\b|\\bapplication\\b|\\bprototype\\b|build (a|an|me) /i,\n      scope:",
-      "offset": 156903,
+      "offset": 159371,
       "org_noun": false,
       "first_person": true
     },
     {
       "text": " + byIdx) + (mine ? ",
-      "offset": 170140,
+      "offset": 172614,
       "org_noun": false,
       "first_person": true
     }

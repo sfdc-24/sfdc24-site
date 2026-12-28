@@ -83,7 +83,9 @@ test('privacy and terms no longer describe the removed homepage chat or an optio
   assert.match(privacy, /href="\/stream\/"/);
   assert.match(privacy, /href="\/stats\/"/);
   assert.match(privacy, /Question text still goes to the reception endpoint described above when a question is sent\./);
-  assert.match(privacy, /href="mailto:abdus@sfdc24\.com"/);
+  assert.match(privacy, /href="\/preview\/\?want=talk#apply"/);
+  assert.match(privacy, /abdus@sfdc24\.com/);
+  assert.doesNotMatch(privacy, /mailto:/);
 
   assert.match(terms, /sfdc24\.com is an independent community resource, with notes on assessment/);
   assert.match(terms, /The home page does not offer a chat\./);
@@ -93,7 +95,9 @@ test('privacy and terms no longer describe the removed homepage chat or an optio
   assert.match(terms, /Please do not automate requests against the ask field/);
   assert.match(terms, /What you write in a question stays yours\./);
   assert.match(terms, /href="\.\.\/privacy\/"/);
-  assert.match(terms, /href="mailto:abdus@sfdc24\.com"/);
+  assert.match(terms, /href="\/preview\/\?want=talk#apply"/);
+  assert.match(terms, /abdus@sfdc24\.com/);
+  assert.doesNotMatch(terms, /mailto:/);
 });
 
 test('privacy and terms links still point at pages in this repository', () => {
