@@ -187,7 +187,8 @@ test('the status and data detail is one sentence here, and it leads to /about/#t
   await expect(line).toHaveText('SFDC24 is a founder-funded proof of concept. See what is live today, what is planned and how your data is handled.');
   await expect(line.locator('a')).toHaveAttribute('href', '/about/#today');
   const main = await page.locator('main.sh').innerText();
-  for (const moved of ['Vertex AI', 'Your data', 'Demo calls may be recorded', 'Next, planned', 'Live today', 'Hosted client workspaces', 'One Mind']) {
+  // 'One Mind' left this list on 2026-12-28: the home page's film is the One Mind film, and its caption names it.
+  for (const moved of ['Vertex AI', 'Your data', 'Demo calls may be recorded', 'Next, planned', 'Live today', 'Hosted client workspaces']) {
     expect(main, `the homepage still carries "${moved}"`).not.toContain(moved);
   }
   await expect(page.locator('.why-gov, .why-status, .pp-soon')).toHaveCount(0);

@@ -146,6 +146,12 @@ GROUPS: dict[str, dict[str, list[str]]] = {
             "https://script.googleusercontent.com",
         ],
     },
+    # /preview/: once the guest desk has accepted a request, the page also posts it
+    # to Salesforce Web-to-Lead (one fetch(), no-cors), so the request is a Lead
+    # in the company's own Salesforce org as well.
+    "salesforce-lead": {
+        "connect-src": ["https://webto.salesforce.com"],
+    },
     # A same-origin form post (guest and presenter entry).
     "form-self": {
         "form-action": ["'self'"],
@@ -198,7 +204,7 @@ PAGES: dict[str, dict[str, object]] = {
         "extra": {"script-src": ["'unsafe-eval'"]},
     },
     "present/index.html": {"groups": ["conference-guest", "livekit", "form-self"]},
-    "preview/index.html": {"groups": ["guest-desk", "form-self"]},
+    "preview/index.html": {"groups": ["guest-desk", "salesforce-lead", "form-self"]},
     "review/index.html": {"groups": ["google-fonts"]},
     "stream/index.html": {"groups": ["apps-script-jsonp", "stt-relay"]},
     "studio/index.html": {"groups": ["studio-controller"]},

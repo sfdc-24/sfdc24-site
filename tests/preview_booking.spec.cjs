@@ -27,7 +27,10 @@ const SLOTS = [
   { start: at(4, 16, 45), label: 'Monday, January 4, 2027 at 4:45 PM EST' },
 ];
 
-async function serve(page, { desk = '', onDesk = null, onBook = null } = {}) {
+const LEAD = 'https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8';
+const LEAD_ORG = '00D000000000001AAA';
+
+async function serve(page, { desk = '', onDesk = null, onBook = null, leadOrg = '', onLead = null } = {}) {
   const violations = [];
   await page.addInitScript(() => {
     window.__csp = [];
@@ -38,7 +41,7 @@ async function serve(page, { desk = '', onDesk = null, onBook = null } = {}) {
     const url = new URL(request.url());
     if (url.origin === SITE) {
       if (url.pathname === '/data/guest-desk.json') {
-        return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ serviceUrl: desk }) });
+        return route.fulfill({ contentType: 'application/json', body: JSON.stringify(leadOrg ? { serviceUrl: desk, leadOrg } : { serviceUrl: desk }) });
       }
       let rel = decodeURIComponent(url.pathname);
       if (rel.endsWith('/')) rel += 'index.html';
@@ -50,6 +53,10 @@ async function serve(page, { desk = '', onDesk = null, onBook = null } = {}) {
     if (request.url() === DESK && onDesk) {
       const answer = onDesk(request);
       return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(answer) });
+    }
+    if (request.url() === LEAD && onLead) {
+      onLead(request);
+      return route.fulfill({ status: 200, contentType: 'text/html', body: '' });      // no CORS header: the page never reads it
     }
     if (request.url() === BOOK && onBook) {
       const answer = onBook(JSON.parse(request.postData() || '{}'), request);
@@ -137,6 +144,66 @@ test('an application is checked on the page, sent once to the desk, and thanked'
   });
   expect(page.url()).toBe(SITE + '/preview/');
   await noViolations(page);
+});
+
+test('a request the desk accepts is also sent once to Salesforce as a Lead', async ({ page }) => {
+  const leads = [];
+  await serve(page, {
+    desk: DESK,
+    onDesk: () => ({ ok: true }),
+    leadOrg: LEAD_ORG,
+    onLead: (request) => leads.push({ method: request.method(), type: request.headers()['content-type'], fields: Object.fromEntries(new URLSearchParams(request.postData())) }),
+  });
+  await page.goto(SITE + '/preview/');
+  await fillApplication(page);
+  await page.getByLabel('What are you looking for?').selectOption('consulting');
+  await page.getByRole('button', { name: 'Send request' }).click();
+  await expect(page.locator('#pv-done')).toBeVisible();
+  await expect.poll(() => leads.length).toBe(1);
+  expect(leads[0].method).toBe('POST');
+  expect(leads[0].type).toContain('application/x-www-form-urlencoded');
+  expect(leads[0].fields).toEqual({
+    oid: LEAD_ORG,
+    last_name: 'dana',
+    company: 'northwind.example',
+    email: 'dana@northwind.example',
+    title: 'Head of Sales Operations',
+    lead_source: 'sfdc24.com',
+    description: 'Request: Help with a Salesforce or AI project\nExperience with AI: Builds or configures AI solutions: Two pilots last year\n'
+      + 'Interest in AI: Forecasting and pipeline reviews for a team of forty.\nSent from: site.test/preview/',
+  });
+  expect(page.url()).toBe(SITE + '/preview/');
+  await noViolations(page);
+});
+
+test('no Lead is sent when the desk refuses, when the hidden field is filled, or when no org is set', async ({ page }) => {
+  const leads = [];
+  const onLead = (request) => leads.push(request.url());
+  // The desk refuses.
+  await serve(page, { desk: DESK, onDesk: () => ({ ok: false, error: 'Please use your company email address.' }), leadOrg: LEAD_ORG, onLead });
+  await page.goto(SITE + '/preview/');
+  await fillApplication(page);
+  await page.getByRole('button', { name: 'Send request' }).click();
+  await expect(page.locator('#pv-msg')).toHaveText('Please use your company email address.');
+  // The hidden field a person cannot fill: the desk answers ok and keeps nothing.
+  await page.unrouteAll({ behavior: 'wait' });
+  await serve(page, { desk: DESK, onDesk: () => ({ ok: true }), leadOrg: LEAD_ORG, onLead });
+  await page.goto(SITE + '/preview/');
+  await fillApplication(page);
+  await page.locator('#pv-form [name="website"]').evaluate((field) => { field.value = 'https://spam.example'; });
+  await page.getByRole('button', { name: 'Send request' }).click();
+  await expect(page.locator('#pv-done')).toBeVisible();
+  // No org id, or one that is not an org id.
+  for (const leadOrg of ['', 'not-an-org']) {
+    await page.unrouteAll({ behavior: 'wait' });
+    await serve(page, { desk: DESK, onDesk: () => ({ ok: true }), leadOrg, onLead });
+    await page.goto(SITE + '/preview/');
+    await fillApplication(page);
+    await page.getByRole('button', { name: 'Send request' }).click();
+    await expect(page.locator('#pv-done')).toBeVisible();
+  }
+  await page.waitForTimeout(300);
+  expect(leads).toEqual([]);
 });
 
 test('the desk\'s own refusal is shown, and the form stays for another try', async ({ page }) => {
@@ -360,24 +427,26 @@ test('a link can ask for one choice on the form, and that choice is what the des
 // browser has no H.264, so the file is checked as bytes: an MP4 whose index comes before its
 // media (it starts playing without the whole download) and small enough for a phone.
 test('the preview video is a streamable MP4 the pages can show, with its words in text', async ({ page }) => {
-  const file = path.join(root, 'assets/preview/rigel-preview.mp4');
-  const bytes = fs.readFileSync(file);
-  expect(bytes.length).toBeGreaterThan(1_000_000);
-  expect(bytes.length).toBeLessThan(25_000_000);
-  const boxes = [];
-  for (let at = 0; at + 8 <= bytes.length && boxes.length < 8;) {
-    const size = bytes.readUInt32BE(at);
-    boxes.push(bytes.toString('latin1', at + 4, at + 8));
-    if (size < 8) break;
-    at += size;
+  // Two films: the booking film on /preview/, and the One Mind film on the home page (owner, 2026-12-28).
+  for (const name of ['rigel-preview.mp4', 'one-mind.mp4']) {
+    const bytes = fs.readFileSync(path.join(root, 'assets/preview', name));
+    expect(bytes.length, name).toBeGreaterThan(1_000_000);
+    expect(bytes.length, name).toBeLessThan(25_000_000);
+    const boxes = [];
+    for (let at = 0; at + 8 <= bytes.length && boxes.length < 8;) {
+      const size = bytes.readUInt32BE(at);
+      boxes.push(bytes.toString('latin1', at + 4, at + 8));
+      if (size < 8) break;
+      at += size;
+    }
+    expect(boxes[0], name).toBe('ftyp');
+    expect(boxes.indexOf('moov'), name).toBeGreaterThan(0);
+    expect(boxes.indexOf('moov'), name).toBeLessThan(boxes.indexOf('mdat'));
   }
-  expect(boxes[0]).toBe('ftyp');
-  expect(boxes.indexOf('moov')).toBeGreaterThan(0);
-  expect(boxes.indexOf('moov')).toBeLessThan(boxes.indexOf('mdat'));
 
   for (const [page_, src, poster] of [
     ['/preview/', '../assets/preview/rigel-preview.mp4', '../assets/preview/video-poster.jpg'],
-    ['/', '/assets/preview/rigel-preview.mp4', '/assets/preview/video-poster.jpg'],
+    ['/', '/assets/preview/one-mind.mp4', '/assets/preview/one-mind-poster.jpg'],
   ]) {
     const html = fs.readFileSync(path.join(root, '.' + page_, 'index.html'), 'utf8');
     const video = html.match(/<video\b[\s\S]*?<\/video>/);
@@ -405,6 +474,23 @@ test('the preview video is a streamable MP4 the pages can show, with its words i
   await expect(words).toContainText('This is Rigel, an AI consultant you talk to');
   await expect(words).toContainText('All sessions are recorded for research.');
   await noViolations(page);
+
+  // The home page: the One Mind film, its poster a full frame, its words in text.
+  const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const figure = home.match(/<figure class="rp-video">[\s\S]*?<\/figure>/);
+  expect(figure).not.toBeNull();
+  expect(figure[0]).toContain('<details class="rp-words">');
+  expect(figure[0]).toContain('Behind it is One Mind: one decision each turn');
+  expect(figure[0]).toContain('One mind, many hands, one set of controls.');
+  const jpg = fs.readFileSync(path.join(root, 'assets/preview/one-mind-poster.jpg'));
+  expect(jpg.readUInt16BE(0)).toBe(0xffd8);
+  let size = null;
+  for (let at = 2; at + 9 < jpg.length;) {
+    const marker = jpg.readUInt16BE(at), length = jpg.readUInt16BE(at + 2);
+    if (marker >= 0xffc0 && marker <= 0xffc3) { size = [jpg.readUInt16BE(at + 7), jpg.readUInt16BE(at + 5)]; break; }
+    at += 2 + length;
+  }
+  expect(size).toEqual([1920, 1080]);
 });
 
 // On a phone neither page scrolls sideways: the empty booking page, the booking page with its

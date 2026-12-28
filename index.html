@@ -922,6 +922,9 @@ body > header.masthead.chrome-bar{justify-content:space-between;flex-wrap:nowrap
 .rp-video{margin:0}
 .rp-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#191919;border-radius:10px}
 .rp-video figcaption{margin-top:8px;color:var(--mute);font-size:.9rem}
+.rp-words{margin-top:6px;color:var(--mute);font-size:.9rem}
+.rp-words summary{cursor:pointer;width:fit-content}
+.rp-words p{margin:.5em 0 0;line-height:1.5;max-width:36em}
 @media (max-width:860px){.rp-in{grid-template-columns:1fr}.rp-video{order:-1}}
 .sv{padding:clamp(48px,6vw,80px) 24px;background:var(--soft)}
 .sv-in,.why-in{max-width:1080px;margin:0 auto}
@@ -1152,7 +1155,8 @@ body > header.masthead.chrome-bar{justify-content:space-between;flex-wrap:nowrap
   </div>
   <!-- /.hero -->
 
-  <!-- Research preview (owner, 2026-12-27): the one-minute video and the way in to
+  <!-- Research preview (owner, 2026-12-27): the one-minute video (since 2026-12-28 the
+       One Mind and compound AI film; the booking film stays on /preview/) and the way in to
        the January guest passes. Public, for visitors and members alike. The
        anchor #research-preview is the link he shares. -->
   <section class="rp" id="research-preview" aria-labelledby="rp-title">
@@ -1165,10 +1169,19 @@ body > header.masthead.chrome-bar{justify-content:space-between;flex-wrap:nowrap
           <a class="rp-more" href="/preview/">How the preview works</a></p>
       </div>
       <figure class="rp-video">
-        <video controls preload="none" playsinline poster="/assets/preview/video-poster.jpg" width="1280" height="720">
-          <source src="/assets/preview/rigel-preview.mp4" type="video/mp4">
+        <video controls preload="none" playsinline poster="/assets/preview/one-mind-poster.jpg" width="1280" height="720">
+          <source src="/assets/preview/one-mind.mp4" type="video/mp4">
         </video>
-        <figcaption>One minute on Rigel, how it was built, and how the preview works.</figcaption>
+        <figcaption>One minute on how Rigel is built: One Mind and compound AI.</figcaption>
+        <details class="rp-words">
+          <summary>Read what the video says</summary>
+          <p>When you talk to Rigel, you hear one voice. Behind it is One Mind: one decision each turn, with the whole conversation in view.</p>
+          <p>One Mind sees what you said, the research so far and what is on screen, and decides what to say and what to do.</p>
+          <p>Then its hands do the work. One agent researches, with sources. One builds slides and a spreadsheet model. One works the shared screen.</p>
+          <p>That is compound AI: specialised agents and real tools, working as one system behind a single voice, on a screen you can watch.</p>
+          <p>The rules sit outside the models. A control layer decides what each agent may do. Every practice call is replayed and scored.</p>
+          <p>One mind, many hands, one set of controls. That is how Rigel is built.</p>
+        </details>
       </figure>
     </div>
   </section>
