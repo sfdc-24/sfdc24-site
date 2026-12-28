@@ -3,7 +3,7 @@
 // #04120C on the ink button (1.08:1) - the site accent became ink and the old
 // near-black text stayed (the same bug /voice/ fixed on 2026-09-18) - and the
 // intake payload preview and the Method speed log scrolled but could not be
-// reached by keyboard.
+// reached by keyboard. The intake form itself retired on 2026-12-27.
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -48,31 +48,26 @@ async function contrast(locator) {
   });
 }
 
-test('the intake Submit label is readable, enabled or not', async ({ page }) => {
-  await page.goto('http://site.test/intake/');
-  const label = page.locator('#submitBtn');
-  await expect(label).toBeVisible();
-  // Disabled uses opacity .6; the ratio is on the colours, so check both states.
-  expect(await contrast(label), 'Submit label contrast').toBeGreaterThanOrEqual(4.5);
-  const span = label.locator('span').first();
-  if (await span.count()) expect(await contrast(span), 'Submit label span contrast').toBeGreaterThanOrEqual(4.5);
+// 2026-12-27: /intake/ is now an alias for the request form on /preview/ (tests/intake.cjs), so the
+// intake Submit label, its step numbers, its payload preview and its endpoint label no longer ship.
+// The control a visitor must read is the one form's Send button, checked here in both states.
+test('the request form Send label is readable, enabled or not', async ({ page }) => {
+  await page.goto('http://site.test/preview/#apply');
+  const send = page.locator('#pv-send');
+  await expect(send).toBeVisible();
+  for (const disabled of [true, false]) {
+    await send.evaluate((el, off) => { el.disabled = off; }, disabled);
+    await page.waitForTimeout(250);
+    expect(await contrast(send), `Send label contrast, disabled=${disabled}`).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
-// No script sets .done-s today; the rule is kept readable in case one does.
-test('a completed intake step keeps its number readable', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('the intake alias shows no control of its own before it hands over', async ({ page }) => {
+  const html = fs.readFileSync(path.join(root, 'intake', 'index.html'), 'utf8');
+  expect(html).not.toMatch(/<(?:form|input|textarea|select|button)\b/i);
   await page.goto('http://site.test/intake/');
-  const node = page.locator('.stage .node').first();
-  await node.evaluate((el) => el.closest('.stage').classList.add('done-s'));
-  await page.waitForTimeout(400); // the node's colours transition over .3s
-  expect(await contrast(node)).toBeGreaterThanOrEqual(4.5);
-});
-
-test('the intake payload preview can be reached and scrolled by keyboard', async ({ page }) => {
-  await page.goto('http://site.test/intake/');
-  const view = page.locator('#payloadView');
-  await expect(view).toHaveAttribute('tabindex', '0');
-  await expect(view).toHaveAttribute('aria-label', /payload/i);
+  await page.waitForURL('http://site.test/preview/#apply');
+  await expect(page.locator('#apply #pv-form')).toBeVisible();
 });
 
 test('the Method speed log can be reached and scrolled by keyboard', async ({ page }) => {
@@ -103,15 +98,6 @@ test('the Method speed log stays inside a phone width', async ({ page }) => {
 
 // The homepage path figure was removed on 2026-10-23 (owner: no decoration
 // that shows no real data), so its motion test went with it.
-
-test('the intake endpoint label is fully readable on a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('http://site.test/intake/');
-  const label = page.locator('#epLabel');
-  await expect(label).toBeVisible();
-  const fit = await label.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
-  expect(fit).toBe(true);
-});
 
 // /org/ names each agent in its own colour. axe on www: Codex's amber was
 // 3.72:1 and grok's grey 3.22:1 on white. Every agent colour must read.

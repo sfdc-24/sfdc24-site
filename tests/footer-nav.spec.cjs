@@ -52,7 +52,7 @@ async function expectFooter(nav) {
   await expect(nav.getByRole('link', { name: 'Contact', exact: true })).not.toHaveAttribute('target', '_blank');
 }
 
-for (const page_ of ['/', '/about/', '/delivery/', '/intake/', '/method/', '/history/', '/privacy/', '/terms/', '/projects/',
+for (const page_ of ['/', '/about/', '/delivery/', '/preview/', '/method/', '/history/', '/privacy/', '/terms/', '/projects/',
   '/org/', '/agents/', '/listen/', '/looks/', '/governor/', '/dashboard/', '/ops/', '/process/', '/conference/', '/conferences/', '/experience/', '/releases/', '/404.html']) {
   test(`the rendered footer on ${page_} keeps navigation left and contact links right`, async ({ page }) => {
     await page.goto('http://site.test' + page_);

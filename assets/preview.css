@@ -26,7 +26,8 @@
 .pv-btn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
 .pv-btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
 .pv-btn.ghost:hover{background:var(--ink);color:#fff}
-.pv-btn[disabled]{opacity:.55;cursor:default}
+/* A button that cannot be pressed yet stays readable: a grey fill, not a faded one. */
+.pv-btn[disabled],.pv-btn[disabled]:hover{background:var(--mute);border-color:var(--mute);color:#fff;cursor:default}
 .pv-btn:focus-visible,.pv input:focus-visible,.pv textarea:focus-visible,.pv select:focus-visible,
 .bk-day:focus-visible,.bk-time:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .pv-facts{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;padding:0;
