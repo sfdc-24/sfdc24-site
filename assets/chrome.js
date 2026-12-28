@@ -173,7 +173,9 @@
       calendars[j].textContent = dateText;
       calendars[j].dateTime = parts.year + '-' + parts.month + '-' + parts.day;
     }
-    if (today) today.hidden = true;
+    /* The retired date line had this id. /about/#today is a section of the page
+       and stays in view. */
+    if (today && today.tagName !== "SECTION") today.hidden = true;
   }
 
   function micSvg() {

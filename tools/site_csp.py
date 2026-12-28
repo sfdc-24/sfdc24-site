@@ -150,10 +150,6 @@ GROUPS: dict[str, dict[str, list[str]]] = {
     "form-self": {
         "form-action": ["'self'"],
     },
-    # /intake/: the Salesforce Web-to-Lead form.
-    "form-web-to-lead": {
-        "form-action": ["https://webto.salesforce.com"],
-    },
     # voice/: the reply audio (and the silent unlock clip) is a data: URL.
     "audio-data": {
         "media-src": ["'self'", "data:"],
@@ -192,7 +188,6 @@ PAGES: dict[str, dict[str, object]] = {
     "dashboard/index.html": {"groups": ["mermaid-11.4.1"]},
     "experience/index.html": {"groups": ["mermaid-11.4.1", "studio-controller", "audio-blob"]},
     "guest/index.html": {"groups": ["conference-guest", "livekit", "form-self"]},
-    "intake/index.html": {"groups": ["form-web-to-lead"]},
     "looks/index.html": {"groups": ["google-fonts"]},
     # The member sign-in form is handled in script; the static form posts to this page.
     "members/index.html": {"groups": ["form-self"]},

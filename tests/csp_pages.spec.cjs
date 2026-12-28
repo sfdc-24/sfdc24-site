@@ -6,7 +6,7 @@
 //   the stream page microphone (relay session, the pcm worklet, the wss stream),
 //   the voice page ask (JSONP, a data: audio reply),
 //   the guest and presenter join (join service, then the LiveKit signal socket),
-//   the conference room pane and canvas, the Web-to-Lead form post.
+//   the conference room pane and canvas, the /intake/ alias to the request form.
 // Every third-party request is answered here, so no visitor budget is spent and
 // nothing is posted. CSP_REAL_NETWORK=1 lets the public font, CDN and GitHub
 // requests through, which also exercises what those scripts load next.
@@ -135,7 +135,6 @@ async function watch(page, opts = {}) {
     }
     if (url.origin === 'https://room.sfdc24.com') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>room</title><p>room fixture</p>' });
     if (url.hostname.endsWith('.livekit.cloud')) return route.fulfill({ status: 404, body: '' });
-    if (url.origin === 'https://webto.salesforce.com') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>thanks</title>' });
     if (url.origin === 'https://fonts.googleapis.com') return route.fulfill({ contentType: 'text/css', body: '' });
     if (url.origin === 'https://cdn.jsdelivr.net') return route.fulfill({ contentType: 'application/javascript', body: '' });
     if (url.origin === 'https://api.github.com' || url.origin === 'https://raw.githubusercontent.com') {
@@ -307,16 +306,17 @@ test('conference: the room pane and the canvas stay inside the policy', async ({
   expect(found, JSON.stringify(found, null, 1)).toEqual([]);
 });
 
-test('intake: the Web-to-Lead form post is allowed by form-action', async ({ page }) => {
+// 2026-12-27: /intake/ no longer posts a form to Salesforce Web-to-Lead. It is an alias for the one
+// request form, so its policy is the baseline (form-action 'none') and this flow is the redirect.
+test('intake: the alias reaches the request form with no violation and no third-party request', async ({ page }) => {
   const seen = await watch(page);
   track(page, seen, test.info().title, "flow");
   await page.goto(SITE + '/intake/', { waitUntil: 'load' });
-  const before = await violations(page, seen);
-  await Promise.all([
-    page.waitForURL(/webto\.salesforce\.com/, { timeout: 10000 }),
-    page.evaluate(() => document.getElementById('leadForm').submit()),
-  ]);
-  report({ page: 'intake/index.html', flow: 'Web-to-Lead form post', violations: before.concat(seen.violations), requests: [...new Set(seen.requests)], sockets: seen.sockets });
-  expect(seen.requests.some((u) => u.startsWith('https://webto.salesforce.com/'))).toBe(true);
-  expect(before.concat(seen.violations)).toEqual([]);
+  await page.waitForURL(SITE + '/preview/#apply', { timeout: 10000 });
+  await expect(page.locator('#apply #pv-form')).toBeVisible();
+  await settle(page, 1000);
+  const found = await violations(page, seen);
+  report({ page: 'intake/index.html', flow: 'alias to the request form', violations: found, requests: [...new Set(seen.requests)], sockets: seen.sockets });
+  expect(seen.requests, 'the alias and the form page load nothing from another origin').toEqual([]);
+  expect(found, JSON.stringify(found, null, 1)).toEqual([]);
 });

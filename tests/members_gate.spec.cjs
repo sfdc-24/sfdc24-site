@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
 
 const VISITOR_NAV = ['/about/', '/privacy/', '/terms/', '/members/', 'https://www.linkedin.com/in/salams', '/preview/?want=talk#apply'];
 
-for (const page_ of ['/', '/about/', '/privacy/', '/terms/', '/members/', '/demo/', '/intake/']) {
+for (const page_ of ['/', '/about/', '/privacy/', '/terms/', '/members/', '/demo/', '/preview/']) {
   test(`a visitor reads ${page_} and its footer lists only the public pages`, async ({ page }) => {
     await page.goto('http://site.test' + page_);
     await expect(page.locator('#mo-gate')).toHaveCount(0);
@@ -33,6 +33,15 @@ for (const page_ of ['/', '/about/', '/privacy/', '/terms/', '/members/', '/demo
     expect(await nav.locator('a').evaluateAll(a => a.map(x => x.getAttribute('href')))).toEqual(VISITOR_NAV);
   });
 }
+
+// 2026-12-27: /intake/ was a second form. It is an alias now, and a visitor who opens it
+// lands on the one request form (the list above reads /preview/ in its place).
+test('a visitor who opens /intake/ lands on the request form', async ({ page }) => {
+  await page.goto('http://site.test/intake/');
+  await page.waitForURL('http://site.test/preview/#apply');
+  await expect(page.locator('#mo-gate')).toHaveCount(0);
+  await expect(page.locator('#apply #pv-form')).toBeVisible();
+});
 
 test('the homepage keeps its hero and hides the engine sections and the release strip from a visitor', async ({ page }) => {
   await page.goto('http://site.test/');

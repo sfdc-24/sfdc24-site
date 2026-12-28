@@ -380,9 +380,15 @@ test('visitor pages do not say partner, our clients, or a priced service', () =>
       assert.doesNotMatch(html, ban.re, `${page} still contains ${ban.name}`);
     }
   }
+  // 2026-12-27: the intake form retired (owner: one form for every request), so
+  // its relationship choice, labelled Collaborator and posted as Supplier, is
+  // gone with it. /intake/ is an alias for the request form (tests/intake.cjs),
+  // and the ban above still reads it. What is pinned now is that the alias did
+  // not keep a relationship choice, and that the one form does not ask for one.
   const intake = readPage('intake/index.html');
-  assert.match(intake, /<span class="box">Collaborator<\/span>/, 'intake still needs the collaborator label');
-  assert.match(intake, /value="Supplier"/, 'the posted intake value stays Supplier');
+  assert.doesNotMatch(intake, /<form\b|name="rel"|Collaborator|Supplier/, 'the intake alias carries a relationship choice again');
+  const requestForm = readPage('preview/index.html');
+  assert.doesNotMatch(requestForm, /name="rel"|Supplier/, 'the request form grew a relationship choice; label it without the banned word');
   const review = readPage('review/index.html');
   assert.match(review, /Worked together through someone else/, 'the review option lost its neutral wording');
   assert.doesNotMatch(review, /client or partner/i);
@@ -1083,7 +1089,14 @@ test('homepage is a simple intro, not a resume', () => {
   assert.match(hero, /multi-agent framework/i);
   assert.match(hero, /<p class="hero-sub">[^<]*\bRigel\b/, 'the hero subline no longer names Rigel');
   assert.doesNotMatch(hero, /\b(Greg|Jemma)\b/, 'the hero names a retired voice');
-  assert.match(hero, /href="\/demo\/"/, 'the hero lost the live-demo call to action');
+  // 2026-12-27, owner: the hero has one primary button and it leads to the
+  // request form. The live-demo page is still linked, from the workflow
+  // section below the hero; the pin on that route moved there with it.
+  assert.match(hero, /<a class="sh-btn" href="\/preview\/#apply">Request access<\/a>/, 'the hero lost its request-access call to action');
+  assert.equal((hero.match(/class="sh-btn\b/g) || []).length, 1, 'the hero has more than one primary button');
+  assert.doesNotMatch(hero, /class="sh-ghost\b/, 'the hero grew a second button again');
+  const solve = (html.match(/<section class="sv" id="solve-it-today"[\s\S]*?<\/section>/) || [''])[0];
+  assert.match(solve, /<a class="why-link" href="\/demo\/">Book a live demo<\/a>/, 'the homepage lost the live-demo route');
   assert.match(hero, /alt="[^"]*gatekeeper chip for Jev/, 'the hero image alt no longer names Jev');
   assert.doesNotMatch(hero, /CI\/CD/, 'the CI/CD line is back in the hero');
   assert.match(html, /<main class="sh" data-keep-names="1">[\s\S]*?<div class="hero">/, 'the studio names lost data-keep-names');

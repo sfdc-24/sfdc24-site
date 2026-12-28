@@ -44,7 +44,10 @@ for (const width of [1280, 390]) {
     await expect(page.locator('h1#quote')).toHaveText('Move into Salesforce without missing a beat');
     await expect(page.locator('.sh-hero .sh-kicker')).toContainText('multi-agent framework');
     await expect(page.locator('.sh-hero .hero-sub')).toContainText('Rigel, our AI solution consultant');
-    await expect(page.locator('.sh-hero .sh-btn')).toHaveAttribute('href', '/demo/');
+    // 2026-12-27, owner: one primary button in the hero, and it leads to the request form.
+    await expect(page.locator('.sh-hero .sh-btn')).toHaveCount(1);
+    await expect(page.locator('.sh-hero .sh-btn')).toHaveText('Request access');
+    await expect(page.locator('.sh-hero .sh-btn')).toHaveAttribute('href', '/preview/#apply');
 
     const art = page.locator('.sh-art img');
     await expect(art).toBeVisible();
@@ -62,8 +65,10 @@ for (const width of [1280, 390]) {
       'A next step and a one-page plan',
     ]);
     await expect(page.locator('#capabilities .pp-focus')).toContainText('OmniScripts, FlexCards and Data Mappers');
-    await expect(page.locator('#capabilities .pp-soon')).toContainText('Planned');
-    await expect(page.locator('#capabilities .pp-soon li')).toHaveText(['A booked demo where the guest speaks', 'One Mind for Rigel: built, switched off, in testing', 'Hosted client workspaces']);
+    // 2026-12-27: the row of Planned chips left the homepage. The same three items are in the
+    // "Next, planned" list, which moved to /about/#today; tests/about_today.spec.cjs pins them there.
+    await expect(page.locator('#capabilities .pp-soon')).toHaveCount(0);
+    await expect(page.locator('#capabilities')).not.toContainText('Planned');
 
     // The technical middle section is gone: no topic picker, no step guide, no CI/CD line.
     await expect(page.locator('#voice-conversation, #prototype-canvas, [data-vc-topic], [data-vc-steps]')).toHaveCount(0);
