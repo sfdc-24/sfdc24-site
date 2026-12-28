@@ -44,28 +44,42 @@
     }
   ],
   "bake_every_min": 5,
-  "baked_at": "2026-12-28T07:38:37Z",
+  "baked_at": "2026-12-28T07:47:48Z",
   "branches": [],
   "ci": [
     {
       "conclusion": "unknown",
       "name": "board-ops-snap",
       "repo": "sfdc24-site",
-      "ts": "2026-12-28T07:38:33Z",
+      "ts": "2026-12-28T07:47:44Z",
+      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/52250821621"
+    },
+    {
+      "conclusion": "success",
+      "name": "ops-delivery-snap",
+      "repo": "sfdc24-site",
+      "ts": "2026-12-28T07:46:59Z",
+      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/52250618751"
+    },
+    {
+      "conclusion": "success",
+      "name": "board-ops-snap",
+      "repo": "sfdc24-site",
+      "ts": "2026-12-28T07:38:42Z",
       "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/52249527700"
     },
     {
-      "conclusion": "unknown",
+      "conclusion": "success",
       "name": "nonhome-ask",
       "repo": "sfdc24-site",
-      "ts": "2026-12-28T07:38:18Z",
+      "ts": "2026-12-28T07:38:51Z",
       "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/52249486461"
     },
     {
-      "conclusion": "unknown",
+      "conclusion": "success",
       "name": "stt-stream",
       "repo": "sfdc24-site",
-      "ts": "2026-12-28T07:38:20Z",
+      "ts": "2026-12-28T07:39:57Z",
       "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/52249486451"
     },
     {
@@ -88,20 +102,6 @@
       "repo": "sfdc24-site",
       "ts": "2026-12-28T07:38:24Z",
       "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/52249486271"
-    },
-    {
-      "conclusion": "success",
-      "name": "python-offload",
-      "repo": "sfdc24-site",
-      "ts": "2026-12-28T07:38:32Z",
-      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/52249486269"
-    },
-    {
-      "conclusion": "unknown",
-      "name": "site-csp",
-      "repo": "sfdc24-site",
-      "ts": "2026-12-28T07:38:28Z",
-      "url": "https://github.com/sfdc-24/sfdc24-site/actions/runs/52249486245"
     }
   ],
   "edges": [],
