@@ -437,6 +437,7 @@ test('on a phone the live canvas scrolls: the reading pane gets real height and 
   // pane about 140 px and its scroll box under 40 px.
   const fixture = fs.readFileSync(path.join(root, 'tests/fixtures/canvas-room.json'));
   await page.route(BUCKET + '/**', (route) => route.fulfill({ body: fixture, contentType: 'application/json' }));
+  await page.clock.setFixedTime(new Date('2026-10-20T21:35:00Z'));   // one minute after the fixture was made
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('http://site.test/conference/?room=demo', { waitUntil: 'load' });
   await stubMermaid(page);
@@ -444,10 +445,25 @@ test('on a phone the live canvas scrolls: the reading pane gets real height and 
   await expect(page.locator('#proto-canvas')).toHaveAttribute('data-live', '1');
   const draw = page.locator('.pcv-a .pcv-draw');
   await expect(draw).toBeVisible();
-  // The pane takes its height once the canvas has laid out. A single reading taken the moment the pane
-  // shows was 281.7 on the hosted check twice on Dec 28, 2026 and 300 or more on other runs of the
-  // same commit, so the height is read until it settles: a pane that stays short still fails, with its number.
-  await expect.poll(() => draw.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(300);
+  // The pane's height is read once it has SETTLED (the same value five times running), with the clock held at the
+  // fixture's own minute. Until 2026-12-28 this read the real clock and took the first reading of 300 or more.
+  // The pane's heading shows a timer counting up from the fixture's October timestamps; as the months passed
+  // that text grew, wrapped, and took a line or two from the pane (273 settled on Windows, 250.9 on the hosted
+  // runner), and the test passed only when it caught an early, unsettled reading. From Dec 28 the hosted check
+  // failed on main itself. With the clock held the heading is as short as a guest sees it in a live room.
+  // The line is 240: the phone report was a pane of about 140 with a scroll box under 40, and 240 is over a third
+  // of this 664-high screen. A pane that settles shorter fails, with its number.
+  const settled = await draw.evaluate((el) => new Promise((done) => {
+    let last = -1, same = 0, tries = 0;
+    const tick = () => {
+      const now = el.getBoundingClientRect().height;
+      same = now === last ? same + 1 : 0;
+      last = now;
+      if (same >= 5 || ++tries > 60) done(now); else setTimeout(tick, 100);
+    };
+    tick();
+  }));
+  expect(settled).toBeGreaterThanOrEqual(240);
   const reach = await page.evaluate(() => {
     const se = document.scrollingElement || document.documentElement;
     se.scrollTop = se.scrollHeight;
