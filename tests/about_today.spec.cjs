@@ -139,6 +139,11 @@ test('the section is ordinary readable text on the page background', async ({ pa
 
 for (const width of [320, 390]) {
   test(`/about/#today fits a ${width}px phone with no sideways scroll`, async ({ page }) => {
+    // The header carries a date and time stamp that does not wrap, so its height on a phone depends on
+    // the hour: "3:11 AM" fits a line that "12:58 PM" does not. The hosted check passed at 3:11 AM and
+    // failed at 10:39 AM on the same commit (Dec 28, 2026). The clock is held at a wide stamp so that
+    // this test measures the tall header every time.
+    await page.clock.setFixedTime(new Date('2026-12-28T17:58:00Z'));   // 12:58 PM in Toronto
     await page.setViewportSize({ width, height: 800 });
     await page.goto('http://site.test/about/#today');
     await page.waitForTimeout(400); // chrome.js sizes phone type and targets shortly after load
@@ -158,10 +163,18 @@ for (const width of [320, 390]) {
     // The heading is not left under the sticky header.
     await page.goto('http://site.test/about/');
     await page.evaluate(() => { location.hash = '#today'; });
-    await expect.poll(async () => {
-      const [top, bar] = await page.evaluate(() => [document.querySelector('#today h2').getBoundingClientRect().top,
-        document.querySelector('body > header').getBoundingClientRect().bottom]);
-      return top >= bar - 1;
-    }).toBe(true);
+    // The gap between the header's bottom edge and the heading's top, in pixels: a failure shows the number.
+    await expect.poll(async () => page.evaluate(() => Math.round(
+      document.querySelector('#today h2').getBoundingClientRect().top -
+      document.querySelector('body > header').getBoundingClientRect().bottom))).toBeGreaterThanOrEqual(-1);
+    // For the record in the check's log: the header's height at a narrow stamp and at a wide one.
+    const heights = [];
+    for (const at of ['2026-12-28T08:11:00Z', '2026-12-28T17:58:00Z']) {
+      await page.clock.setFixedTime(new Date(at));
+      await page.goto('http://site.test/about/');
+      await page.waitForTimeout(400);
+      heights.push(await page.evaluate(() => Math.round(document.querySelector('body > header').getBoundingClientRect().height)));
+    }
+    console.log(`about header at ${width}px: ${heights[0]}px at 3:11 AM, ${heights[1]}px at 12:58 PM (Toronto)`);
   });
 }

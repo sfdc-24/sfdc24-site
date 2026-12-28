@@ -444,8 +444,10 @@ test('on a phone the live canvas scrolls: the reading pane gets real height and 
   await expect(page.locator('#proto-canvas')).toHaveAttribute('data-live', '1');
   const draw = page.locator('.pcv-a .pcv-draw');
   await expect(draw).toBeVisible();
-  const height = await draw.evaluate((el) => el.getBoundingClientRect().height);
-  expect(height).toBeGreaterThanOrEqual(300);
+  // The pane takes its height once the canvas has laid out. A single reading taken the moment the pane
+  // shows was 281.7 on the hosted check twice on Dec 28, 2026 and 300 or more on other runs of the
+  // same commit, so the height is read until it settles: a pane that stays short still fails, with its number.
+  await expect.poll(() => draw.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(300);
   const reach = await page.evaluate(() => {
     const se = document.scrollingElement || document.documentElement;
     se.scrollTop = se.scrollHeight;
