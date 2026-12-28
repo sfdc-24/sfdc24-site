@@ -158,10 +158,9 @@ for (const width of [320, 390]) {
     // The heading is not left under the sticky header.
     await page.goto('http://site.test/about/');
     await page.evaluate(() => { location.hash = '#today'; });
-    await expect.poll(async () => {
-      const [top, bar] = await page.evaluate(() => [document.querySelector('#today h2').getBoundingClientRect().top,
-        document.querySelector('body > header').getBoundingClientRect().bottom]);
-      return top >= bar - 1;
-    }).toBe(true);
+    // The gap between the header's bottom edge and the heading's top, in pixels: a failure shows the number.
+    await expect.poll(async () => page.evaluate(() => Math.round(
+      document.querySelector('#today h2').getBoundingClientRect().top -
+      document.querySelector('body > header').getBoundingClientRect().bottom))).toBeGreaterThanOrEqual(-1);
   });
 }
