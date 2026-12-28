@@ -427,24 +427,26 @@ test('a link can ask for one choice on the form, and that choice is what the des
 // browser has no H.264, so the file is checked as bytes: an MP4 whose index comes before its
 // media (it starts playing without the whole download) and small enough for a phone.
 test('the preview video is a streamable MP4 the pages can show, with its words in text', async ({ page }) => {
-  const file = path.join(root, 'assets/preview/rigel-preview.mp4');
-  const bytes = fs.readFileSync(file);
-  expect(bytes.length).toBeGreaterThan(1_000_000);
-  expect(bytes.length).toBeLessThan(25_000_000);
-  const boxes = [];
-  for (let at = 0; at + 8 <= bytes.length && boxes.length < 8;) {
-    const size = bytes.readUInt32BE(at);
-    boxes.push(bytes.toString('latin1', at + 4, at + 8));
-    if (size < 8) break;
-    at += size;
+  // Two films: the booking film on /preview/, and the One Mind film on the home page (owner, 2026-12-28).
+  for (const name of ['rigel-preview.mp4', 'one-mind.mp4']) {
+    const bytes = fs.readFileSync(path.join(root, 'assets/preview', name));
+    expect(bytes.length, name).toBeGreaterThan(1_000_000);
+    expect(bytes.length, name).toBeLessThan(25_000_000);
+    const boxes = [];
+    for (let at = 0; at + 8 <= bytes.length && boxes.length < 8;) {
+      const size = bytes.readUInt32BE(at);
+      boxes.push(bytes.toString('latin1', at + 4, at + 8));
+      if (size < 8) break;
+      at += size;
+    }
+    expect(boxes[0], name).toBe('ftyp');
+    expect(boxes.indexOf('moov'), name).toBeGreaterThan(0);
+    expect(boxes.indexOf('moov'), name).toBeLessThan(boxes.indexOf('mdat'));
   }
-  expect(boxes[0]).toBe('ftyp');
-  expect(boxes.indexOf('moov')).toBeGreaterThan(0);
-  expect(boxes.indexOf('moov')).toBeLessThan(boxes.indexOf('mdat'));
 
   for (const [page_, src, poster] of [
     ['/preview/', '../assets/preview/rigel-preview.mp4', '../assets/preview/video-poster.jpg'],
-    ['/', '/assets/preview/rigel-preview.mp4', '/assets/preview/video-poster.jpg'],
+    ['/', '/assets/preview/one-mind.mp4', '/assets/preview/one-mind-poster.jpg'],
   ]) {
     const html = fs.readFileSync(path.join(root, '.' + page_, 'index.html'), 'utf8');
     const video = html.match(/<video\b[\s\S]*?<\/video>/);
@@ -472,6 +474,23 @@ test('the preview video is a streamable MP4 the pages can show, with its words i
   await expect(words).toContainText('This is Rigel, an AI consultant you talk to');
   await expect(words).toContainText('All sessions are recorded for research.');
   await noViolations(page);
+
+  // The home page: the One Mind film, its poster a full frame, its words in text.
+  const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const figure = home.match(/<figure class="rp-video">[\s\S]*?<\/figure>/);
+  expect(figure).not.toBeNull();
+  expect(figure[0]).toContain('<details class="rp-words">');
+  expect(figure[0]).toContain('Behind it is One Mind: one decision each turn');
+  expect(figure[0]).toContain('One mind, many hands, one set of controls.');
+  const jpg = fs.readFileSync(path.join(root, 'assets/preview/one-mind-poster.jpg'));
+  expect(jpg.readUInt16BE(0)).toBe(0xffd8);
+  let size = null;
+  for (let at = 2; at + 9 < jpg.length;) {
+    const marker = jpg.readUInt16BE(at), length = jpg.readUInt16BE(at + 2);
+    if (marker >= 0xffc0 && marker <= 0xffc3) { size = [jpg.readUInt16BE(at + 7), jpg.readUInt16BE(at + 5)]; break; }
+    at += 2 + length;
+  }
+  expect(size).toEqual([1920, 1080]);
 });
 
 // On a phone neither page scrolls sideways: the empty booking page, the booking page with its
