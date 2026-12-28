@@ -11,6 +11,9 @@
  *                             400 {error, slots, yours} when that time has just gone
  *                             409 {error, yours}        when no session is left to book
  *   403 {error} the pass is not valid; 429 {error} too many tries; 503 {error} try again.
+ * The calendar invite is an extra, the booked time is what the guest came for: when a booking that
+ * carries the email is answered 503, the same time is asked for once more without the email, and
+ * the page then says plainly that no invite was sent.
  * Every time on this page is Toronto's clock, whatever the visitor's own zone.
  */
 (function () {
@@ -270,12 +273,19 @@
     working = true;
     goButton.disabled = true;
     say(SAY.booking, "");
+    var invited = true;
     ask({code: code, start: slot.start, email: email}).then(function (answer) {
+      if (answer.status !== 503) return answer;
+      invited = false;
+      return ask({code: code, start: slot.start});
+    }).then(function (answer) {
       working = false;
       goButton.disabled = false;
       if (answer.status === 200 && answer.data.booked) {
-        say("Booked: " + (typeof answer.data.label === "string" ? answer.data.label : slot.label) +
-            ". A calendar invite with your Join link is on its way to " + email + ".", "good");
+        say("Booked: " + (typeof answer.data.label === "string" ? answer.data.label : slot.label) + ". " +
+            (invited ? "A calendar invite with your Join link is on its way to " + email + "."
+                     : "Your time is saved. No calendar invite could be sent, so please note the time. Your Join link is below."),
+            "good");
         message.scrollIntoView({block: "center"});
         open(true);
         return;

@@ -208,6 +208,7 @@ test('a pass link shows January times by day, books one, and lists it with the J
   await page.getByRole('button', { name: 'Book this time' }).click();
 
   await expect(page.locator('#bk-msg')).toContainText('Booked: ' + SLOTS[1].label);
+  await expect(page.locator('#bk-msg')).toContainText('A calendar invite with your Join link is on its way to dana@northwind.example.');
   await expect(page.locator('#bk-yours li')).toHaveCount(1);
   await expect(page.locator('#bk-yours li')).toContainText(SLOTS[1].label);
   await expect(page.locator('#bk-yours a')).toHaveAttribute('href', '/guest/?demo=1#' + CODE);
@@ -263,6 +264,62 @@ test('a time taken a moment ago is refused, and the fresh list replaces the old 
   await expect(page.locator('#bk-msg')).toHaveText('That time is no longer open. Please pick another.');
   await expect(page.locator('#bk-times .bk-time')).toHaveText(['9:15 AM']);
   await expect(page.locator('#bk-confirm')).toBeHidden();
+});
+
+// Found on the live service on Dec 28, 2026: a booking that carried the email was answered 503 while
+// the same time booked without it. The invite is an extra; the booked time is what the guest came for.
+test('a booking refused with the email is made once more without it, and the page says no invite was sent', async ({ page }) => {
+  await page.clock.setFixedTime(OPEN_DAY);
+  const calls = [];
+  let booked = false;
+  await serve(page, {
+    onBook: (body) => {
+      calls.push(body);
+      if (body.start === undefined) {
+        return { status: 200, body: { tz: 'America/Toronto', yours: booked ? [SLOTS[1]] : [], slots: booked ? [SLOTS[2]] : [SLOTS[1], SLOTS[2]] } };
+      }
+      if (body.email !== undefined) return { status: 503, body: { error: 'That time could not be booked. Please try again.' } };
+      booked = true;
+      return { status: 200, body: { booked: true, start: body.start, label: SLOTS[1].label, tz: 'America/Toronto' } };
+    },
+  });
+  await page.goto(SITE + '/book/#' + CODE);
+  await page.locator('#bk-times .bk-time').first().click();
+  await page.getByLabel('Email for the calendar invite').fill('dana@northwind.example');
+  await page.getByRole('button', { name: 'Book this time' }).click();
+  await expect(page.locator('#bk-msg')).toHaveText('Booked: ' + SLOTS[1].label +
+    '. Your time is saved. No calendar invite could be sent, so please note the time. Your Join link is below.');
+  await expect(page.locator('#bk-yours li')).toHaveCount(1);
+  await expect(page.locator('#bk-yours a')).toHaveAttribute('href', '/guest/?demo=1#' + CODE);
+  expect(calls).toEqual([
+    { code: CODE },
+    { code: CODE, start: SLOTS[1].start, email: 'dana@northwind.example' },
+    { code: CODE, start: SLOTS[1].start },
+    { code: CODE },
+  ]);
+  await noViolations(page);
+});
+
+test('a time the service cannot book with or without the email is asked for twice, no more, and its words are shown', async ({ page }) => {
+  await page.clock.setFixedTime(OPEN_DAY);
+  const calls = [];
+  await serve(page, {
+    onBook: (body) => {
+      calls.push(body);
+      if (body.start === undefined) return { status: 200, body: { yours: [], slots: [SLOTS[1], SLOTS[2]] } };
+      return { status: 503, body: { error: 'That time could not be booked. Please try again.' } };
+    },
+  });
+  await page.goto(SITE + '/book/#' + CODE);
+  await page.locator('#bk-times .bk-time').first().click();
+  await page.getByLabel('Email for the calendar invite').fill('dana@northwind.example');
+  await page.getByRole('button', { name: 'Book this time' }).click();
+  await expect(page.locator('#bk-msg')).toHaveText('That time could not be booked. Please try again.');
+  await expect(page.getByRole('button', { name: 'Book this time' })).toBeEnabled();
+  expect(calls.filter((c) => c.start !== undefined)).toEqual([
+    { code: CODE, start: SLOTS[1].start, email: 'dana@northwind.example' },
+    { code: CODE, start: SLOTS[1].start },
+  ]);
 });
 
 test('when the service does not answer, the page says so and stays usable', async ({ page }) => {
