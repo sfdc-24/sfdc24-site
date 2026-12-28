@@ -129,7 +129,7 @@ header.chrome-bar > .top{margin:0;padding:0;flex:none}
 
 /* Kill legacy noise site-wide */
 .cli,#statuscli,#cliout,.liveflow-motto,.liveflow-replay,[data-chrome-date],
-.wordmark,#today,.strip.more,.by.motto,.bardate,.chrome-date,[data-chrome-tagline]{display:none!important}
+.wordmark,#today:not(section),.strip.more,.by.motto,.bardate,.chrome-date,[data-chrome-tagline]{display:none!important}
 
 body.sitefoot{display:flex;flex-direction:column;min-height:100vh;
   margin:0;background:var(--soft);color:var(--body);

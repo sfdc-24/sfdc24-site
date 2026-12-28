@@ -113,6 +113,12 @@ jobs:
       - name: Homepage studio hero and capability poster
         run: npx playwright test tests/homepage_studio.spec.cjs --reporter=line
 
+      - name: Homepage as a visitor sees it (header nav, one hero button, no email links, closing block)
+        run: npx playwright test tests/homepage_front.spec.cjs --reporter=line
+
+      - name: About carries the status and data detail moved from the homepage
+        run: npx playwright test tests/about_today.spec.cjs --reporter=line
+
       - name: Early Enter waits for deferred triage.js
         run: npx playwright test tests/homepage_triage_ready.spec.cjs --reporter=line
 

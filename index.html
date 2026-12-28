@@ -237,8 +237,6 @@ h1{font-family:var(--display);font-weight:600;color:var(--ink);
   letter-spacing:.34em;color:var(--signal);opacity:.6;margin:0 0 13px}
 
 /*x*/
-.caveat{font:500 11.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
-  letter-spacing:.055em;text-transform:uppercase;color:var(--mute);margin:0 0 14px}
 
 /*x*/
 /*x*/
@@ -803,7 +801,30 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
    Work and footer sit in one 760px container centred on the page, with equal margins.
    Since the studio draft (2026-11-04) the hero and poster sit above it, full width. */
 :root{--col:760px;--page-max:808px}
-@media (min-width:601px){body > header.masthead{justify-content:center}}
+/* Homepage header row (2026-12-27): the brand on the left; a short nav and the
+   one way in on the right. The live date beside the clock is not shown on this
+   page, so the phone header no longer holds rows for it. */
+body > header.masthead.chrome-bar{justify-content:space-between;flex-wrap:nowrap;gap:16px;min-height:60px;box-sizing:border-box;
+  padding:8px max(24px,calc((100% - 1120px) / 2 + 24px))}
+.masthead .header-calendar{display:none}
+.home-nav{display:flex;align-items:center;gap:28px;margin-left:auto}
+.home-nav a{display:inline-flex;align-items:center;min-height:44px;color:#E6ECF5;font:500 15px/1.2 var(--ui);text-decoration:none;white-space:nowrap}
+.home-nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5px}
+.home-nav a:focus-visible{outline:2px solid #8FC7FF;outline-offset:3px}
+.home-nav a.home-nav-cta{min-height:40px;padding:0 18px;border-radius:999px;background:#fff;color:#0d2a52;font-weight:600}
+.home-nav a.home-nav-cta:hover{background:#E3EEFA;color:#0d2a52;text-decoration:none}
+@media (max-width:720px){
+  body:not(.sitefoot):not(.xp-app) > header.masthead.chrome-bar{min-height:60px;align-items:center;padding:8px 16px}
+  .home-nav a:not(.home-nav-cta){display:none}
+  /* A phone shows the brand and one control: the request button for a visitor,
+     the page menu for a member. */
+  html:not(.mo-member) .masthead .chrome-menu{display:none}
+  html.mo-member .home-nav{display:none}
+}
+@media (max-width:360px){
+  body:not(.sitefoot):not(.xp-app) > header.masthead.chrome-bar{padding:8px 12px;gap:8px}
+  .home-nav a.home-nav-cta{padding:0 14px}
+}
 .wrap{max-width:var(--col);box-sizing:content-box}
 .practice{width:100%;max-width:none;margin-left:0;margin-right:0;box-sizing:border-box}
 .practice{text-align:center}
@@ -831,49 +852,37 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
   font-size:clamp(36px,5.2vw,60px);line-height:1.04;letter-spacing:-.025em;
   margin:0 0 18px;max-width:13ch;text-wrap:balance}
 .sh-hero .hero-sub{margin:0 0 26px;max-width:46ch;font:18px/1.6 var(--ui);color:#D3DCEA}
-.sh-actions{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 24px}
-.sh-btn,.sh-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;
+.sh-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin:0 0 22px}
+.sh-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;
   border-radius:999px;font:600 16px/1.2 var(--ui);text-decoration:none;
   transition:background-color .15s ease,border-color .15s ease}
 .sh-btn{background:#fff;color:#0d2a52}
 .sh-btn:hover{background:#E3EEFA}
-.sh-ghost{color:#fff;border:1px solid rgba(255,255,255,.5)}
-.sh-ghost:hover{border-color:#fff;background:rgba(255,255,255,.08)}
-.sh-btn:focus-visible,.sh-ghost:focus-visible{outline:3px solid #8FC7FF;outline-offset:3px}
-.sh-hero .caveat{margin:0;color:#A9B8CD}
+.sh-link{display:inline-flex;align-items:center;min-height:48px;color:#fff;font:600 16px/1.2 var(--ui);
+  text-decoration:underline;text-decoration-color:rgba(255,255,255,.55);text-underline-offset:5px}
+.sh-link:hover{color:#fff;text-decoration-color:#fff}
+.sh-btn:focus-visible,.sh-link:focus-visible{outline:3px solid #8FC7FF;outline-offset:3px}
+/* What the business does, as one plain line under the actions. */
+.sh-hero .caveat{margin:0;font:15px/1.5 var(--ui);color:#A9B8CD;text-wrap:balance}
 .sh-art{margin:0;min-width:0}
 .sh-art img{display:block;width:100%;height:auto;max-width:640px;margin:0 auto}
 
-.poster{padding:clamp(44px,6vw,80px) 24px clamp(32px,5vw,56px)}
+.poster{padding:clamp(48px,6vw,80px) 24px}
 .poster-in{max-width:1080px;margin:0 auto}
-.poster-head{text-align:center;margin:0 0 30px}
-.poster-head .sh-kicker{color:var(--accent);margin-bottom:10px}
+.poster-head{text-align:center;margin:0 0 32px}
 .poster h2{font-family:var(--display);font-weight:600;color:var(--ink);
   font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;
   margin:0 auto;max-width:22ch;text-wrap:balance}
 .poster-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .pp{position:relative;overflow:hidden;background:#fff;border:1px solid var(--rule);border-radius:18px;
   padding:26px 26px 24px;box-shadow:0 1px 2px rgba(25,25,25,.04),0 14px 34px -22px rgba(25,25,25,.3)}
-.pp::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--pp)}
-.pp[data-panel="line"]{--pp:#0A66C2}
-.pp[data-panel="living"]{--pp:#E07A2E}
-.pp[data-panel="team"]{--pp:#7C5CFF}
-.pp[data-panel="discussion"]{--pp:#1F9D74}
 .pp-art{display:block;width:100%;max-width:240px;height:auto;margin:0 0 18px}
-.pp-num{margin:0 0 6px;font:600 12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;
-  letter-spacing:.08em;text-transform:uppercase;color:#555}
 .pp h3{margin:0 0 8px;font:600 22px/1.25 var(--display);color:var(--ink);letter-spacing:-.01em}
 .pp p:last-child{margin:0;font:16px/1.6 var(--ui);color:#474747}
-.pp-focus{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;
-  padding:22px 26px;border-radius:18px;background:var(--ink)}
-.pp-focus-k{margin:0;flex:none;font:600 12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;
-  letter-spacing:.12em;text-transform:uppercase;color:#8FC7FF}
-.pp-focus-t{margin:0;flex:1 1 320px;font:17px/1.55 var(--ui);color:#F2F2F2;text-wrap:pretty}
-.pp-soon{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px}
-.pp-soon-k{font:600 12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;
-  text-transform:uppercase;color:#555}
-.pp-soon ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.pp-soon li{padding:7px 14px;border:1px dashed #8a8a8a;border-radius:999px;font:500 14px/1.2 var(--ui);color:#3f3f3f}
+/* A note under the four cards, in the page's own text: no panel, no label face. */
+.pp-focus{margin:32px auto 0;max-width:68ch;text-align:center}
+.pp-focus-k{margin:0 0 4px;font:600 17px/1.5 var(--ui);color:var(--ink)}
+.pp-focus-t{margin:0;font:17px/1.6 var(--ui);color:#474747;text-wrap:pretty}
 
 @media (max-width:860px){
   .sh-in{grid-template-columns:1fr}
@@ -892,10 +901,10 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
 @media (max-width:420px){
   .sh-in{padding-left:18px;padding-right:18px}
   .sh-hero .hero-sub{font-size:17px}
-  .sh-btn,.sh-ghost{flex:1 1 100%}
+  .sh-actions .sh-btn{flex:1 1 100%}
   .poster{padding-left:16px;padding-right:16px}
 }
-@media (prefers-reduced-motion:reduce){.sh-btn,.sh-ghost{transition:none}}
+@media (prefers-reduced-motion:reduce){.sh-btn{transition:none}}
 
 /* ---- Solve it today + Why SFDC24 (launch refresh, 2026-11-23) ----
    Same tokens and card language as the poster below. Every figure in .why-now
@@ -914,10 +923,9 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
 .rp-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#191919;border-radius:10px}
 .rp-video figcaption{margin-top:8px;color:var(--mute);font-size:.9rem}
 @media (max-width:860px){.rp-in{grid-template-columns:1fr}.rp-video{order:-1}}
-.sv{padding:clamp(44px,6vw,80px) 24px clamp(32px,5vw,56px);background:var(--soft)}
+.sv{padding:clamp(48px,6vw,80px) 24px;background:var(--soft)}
 .sv-in,.why-in{max-width:1080px;margin:0 auto}
-.sv-head,.why-head{text-align:center;margin:0 0 28px}
-.sv-head .sh-kicker,.why-head .sh-kicker{color:var(--accent);margin-bottom:10px}
+.sv-head,.why-head{text-align:center;margin:0 0 32px}
 .sv h2,.why h2{font-family:var(--display);font-weight:600;color:var(--ink);
   font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;
   margin:0 auto;max-width:22ch;text-wrap:balance}
@@ -934,60 +942,58 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
   background:var(--accent);color:#fff;font:700 14px/1 var(--ui)}
 .sv-split{margin:16px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sv-split p{margin:0;font:15px/1.55 var(--ui);color:#474747}
-.sv-tag{display:inline-block;margin:0 0 4px;padding:3px 10px;border-radius:999px;
-  font:600 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
+.sv-tag{display:inline-block;margin:0 0 4px;padding:3px 10px;border-radius:999px;font:600 13px/1.4 var(--ui)}
 .sv-live{background:#E3F4EC;color:#16603F}
 .sv-team{background:#E3EEFA;color:#0d2a52}
 .sv-more{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .sv-card{padding:22px}
 .sv-card h3{font-size:20px}
 .sv-card p:last-child{margin:0;font:15.5px/1.55 var(--ui);color:#474747}
-.sv-cta,.why-cta{margin:28px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 18px}
+.sv-cta{margin:28px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 18px}
 .sv-cta span{font:15px/1.4 var(--ui);color:#555}
-.sv-btn{background:var(--accent);color:#fff}
-.sv-btn:hover{background:#0d2a52}
-.sv-btn:focus-visible{outline-color:var(--accent)}
-.why{padding:clamp(44px,6vw,80px) 24px clamp(32px,5vw,56px);background:#fff}
+.why{padding:clamp(48px,6vw,80px) 24px;background:#fff}
 .why-pillars{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .why-pillars li{padding:22px 20px}
 .why-pillars svg{display:block;width:36px;height:36px;margin:0 0 12px}
 .why-pillars b{display:block;margin:0 0 6px;font:600 19px/1.25 var(--display);color:var(--ink)}
 .why-pillars span{display:block;font:15.5px/1.55 var(--ui);color:#474747}
-.why-gov{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;
-  padding:22px 26px;border-radius:18px;background:var(--ink)}
-.why-k{margin:0;flex:none;font:600 12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;
-  letter-spacing:.12em;text-transform:uppercase;color:#8FC7FF}
-.why-gov p:last-child{margin:0;flex:1 1 320px;font:17px/1.55 var(--ui);color:#F2F2F2;text-wrap:pretty}
-.why-sub{margin:34px 0 14px;text-align:center;font:600 12.5px/1.3 var(--ui);letter-spacing:.14em;
-  text-transform:uppercase;color:var(--accent)}
+.why-sub{margin:48px 0 18px;text-align:center;font:600 24px/1.25 var(--display);letter-spacing:-.01em;color:var(--ink)}
 .why-now{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .why-now li{padding:20px;border-radius:16px;background:var(--soft)}
 .why-big{display:block;margin:0 0 8px;font:600 34px/1 var(--display);color:var(--accent)}
 .why-now li > span:not(.why-big){display:block;font:15.5px/1.55 var(--ui);color:#333}
 .why-now cite{display:block;margin:10px 0 0;font:13px/1.4 var(--ui);font-style:normal;color:#555}
 .why-now cite a{color:inherit}
-.why-status{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.why-status > div{padding:20px 22px;border:1px solid var(--rule);border-radius:16px}
-.why-status h4{margin:0 0 10px;font:600 12.5px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;
-  letter-spacing:.1em;text-transform:uppercase;color:#16603F}
-.why-status > div + div h4{color:#555}
-.why-status ul{margin:0;padding-left:18px;font:15.5px/1.6 var(--ui);color:#333}
-.why-status li + li{margin-top:4px}
-.why-link{font:600 16px/1.2 var(--ui);color:var(--accent)}
-.why-fine{margin:18px auto 0;max-width:62ch;text-align:center;font:13.5px/1.5 var(--ui);color:#555}
+.why-link{font:600 16px/1.2 var(--ui);color:var(--accent);text-underline-offset:4px}
+.why-link:focus-visible,.why-poc a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+/* Where the detail lives: what is live, what is planned and the data statement are on /about/#today. */
+.why-poc{margin:32px auto 0;max-width:70ch;text-align:center;font:17px/1.6 var(--ui);color:#474747;text-wrap:balance}
+.why-poc a{display:block;color:var(--accent);font-weight:600;text-underline-offset:4px}
+.why-fine{margin:32px auto 0;max-width:62ch;text-align:center;font:14px/1.5 var(--ui);color:#555}
+/* Closing band: one heading, one sentence, the one way in. */
+.cl{padding:clamp(48px,6vw,80px) 24px;background:#0d2a52;color:#D3DCEA;text-align:center}
+.cl-in{max-width:720px;margin:0 auto}
+.cl h2{margin:0;font-family:var(--display);font-weight:600;color:#fff;
+  font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.cl-lede{margin:14px auto 0;max-width:52ch;font:17px/1.6 var(--ui);color:#D3DCEA;text-wrap:pretty}
+.cl-actions{margin:28px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 26px}
+.cl .why-fine{color:#A9B8CD}
+/* The header is sticky: a link to a section must not land under it. */
+.sh section[id]{scroll-margin-top:72px}
 @media (max-width:900px){
   .why-pillars{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sv-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:720px){
-  .sv-steps,.sv-split,.sv-more,.why-now,.why-status{grid-template-columns:1fr}
+  .sv-steps,.sv-split,.sv-more,.why-now{grid-template-columns:1fr}
   .sv-flag{padding:22px 18px}
 }
 @media (max-width:480px){
   .why-pillars{grid-template-columns:1fr}
 }
 @media (max-width:420px){
-  .sv,.why{padding-left:16px;padding-right:16px}
+  .sv,.why,.cl{padding-left:16px;padding-right:16px}
+  .cl-actions .sh-btn{flex:1 1 100%}
 }
 
 /* ---- Build rigor (2026-11-06): data cards after the poster, a swipe row on a
@@ -1084,10 +1090,16 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
 <a class="skip" href="#quote">Skip to content</a>
 
 
-<header class="masthead">
+<header class="masthead chrome-bar">
   <div class="top">
     <a class="mark chrome-mark" href="/" data-live-brand="1" title="America/Toronto">SFDC</a>
   </div>
+  <nav class="home-nav" aria-label="Primary">
+    <a href="/preview/">The preview</a>
+    <a href="#solve-it-today">How it works</a>
+    <a href="/about/">About</a>
+    <a class="home-nav-cta" href="/preview/#apply">Request access</a>
+  </nav>
 </header>
 
 <!-- Studio homepage (draft, 2026-11-04): a hero and a capability poster. The
@@ -1104,9 +1116,8 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
       <h1 id="quote">Move into Salesforce without missing a beat</h1>
       <p class="hero-sub">Rigel, our AI solution consultant, takes enterprise teams from legacy systems to a Salesforce plan in one governed call.</p>
       <div class="sh-actions">
-        <a class="sh-btn" href="/demo/">Book a live demo</a>
-        <a class="sh-ghost" href="/preview/?want=talk#apply">Talk to the founder</a>
-        <a class="sh-ghost" href="/preview/?want=consulting#apply">Join the pilot or ask about consulting</a>
+        <a class="sh-btn" href="/preview/#apply">Request access</a>
+        <a class="sh-link" href="#research-preview">Watch the one-minute video</a>
       </div>
       <p class="caveat">Assessment, automation and AI enablement &middot; solution architecture</p>
 
@@ -1169,13 +1180,11 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
   <section class="sv" id="solve-it-today" aria-labelledby="sv-title">
     <div class="sv-in">
       <div class="sv-head">
-        <p class="sh-kicker">Solve it today</p>
         <h2 id="sv-title">From the problem to a plan, in one call</h2>
         <p class="sv-lede">Bring the work that is stuck. Rigel runs discovery with you live and sketches the answer. Our team delivers the build after the call.</p>
       </div>
 
       <article class="sv-flag" aria-labelledby="sv-flag-title">
-        <p class="pp-num">Flagship workflow</p>
         <h3 id="sv-flag-title">Move your customer data to Salesforce</h3>
         <ol class="sv-steps">
           <li><span class="sv-n" aria-hidden="true">1</span><span><b>Current state.</b> What runs today, as you walk Rigel through it.</span></li>
@@ -1193,23 +1202,20 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
 
       <ul class="sv-more">
         <li class="sv-card">
-          <p class="pp-num">Workflow</p>
           <h3>Tame the tax-season document flood</h3>
           <p>Map how client documents arrive today. Rigel sketches an intake checklist with automatic reminders, and the plan sizes the build.</p>
         </li>
         <li class="sv-card">
-          <p class="pp-num">Workflow</p>
           <h3>Quote faster</h3>
           <p>Find where quotes stall between request and send. Rigel sketches a shorter path on screen, and the plan sizes the build.</p>
         </li>
         <li class="sv-card">
-          <p class="pp-num">Workflow</p>
           <h3>See your solution before you buy</h3>
           <p>Describe the problem and watch the sketch take shape. A one-page draft proposal with estimates follows, approved by the founder before it is sent.</p>
         </li>
       </ul>
 
-      <p class="sv-cta"><a class="sh-btn sv-btn" href="/demo/">Solve it today</a> <span>A 20-minute live demo with Rigel.</span></p>
+      <p class="sv-cta"><a class="why-link" href="/demo/">Book a live demo</a> <span>A 20-minute live demo with Rigel.</span></p>
     </div>
   </section>
 
@@ -1219,7 +1225,6 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
   <section class="why" id="why-sfdc24" aria-labelledby="why-title">
     <div class="why-in">
       <div class="why-head">
-        <p class="sh-kicker">Why SFDC24</p>
         <h2 id="why-title">The governed layer between where you are and Salesforce</h2>
         <p class="why-lede">SFDC24 accelerates the journey into Salesforce for enterprise and institutional teams leaving legacy or other cloud platforms.</p>
       </div>
@@ -1247,16 +1252,6 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
         </li>
       </ul>
 
-      <p class="why-lede"><b>Today.</b> This is a founder-funded proof of concept. Model calls go to model providers&#39; APIs. Some coordination and some build agents still run on the founder&#39;s laptop.</p>
-      <p class="why-lede" data-keep-names="1"><b>Target.</b> VM to VM inside our Google Cloud, models through Vertex AI, with one isolated container per call before any customer-org work.</p>
-
-      <div class="why-gov">
-        <p class="why-k">Your data</p>
-        <p><b>Today.</b> Demos run in a Salesforce Developer Edition org of our own, on a dedicated cloud VM in our Google Cloud project; your records are not used in a demo. The conversation and what is on the shared screen are sent to model providers&#39; APIs to produce Rigel&#39;s replies.</p>
-        <p>Demo calls may be recorded. Your host will ask for your permission before the call begins. If you decline, the call will not be recorded.</p>
-        <p data-keep-names="1"><b>Target.</b> Model calls stay inside our cloud, VM to VM, through Vertex AI, with one isolated container per call before any customer-org work.</p>
-      </div>
-
       <h3 class="why-sub">Why now</h3>
       <ul class="why-now">
         <li>
@@ -1276,32 +1271,7 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
         </li>
       </ul>
 
-      <h3 class="why-sub">Live today, and what comes next</h3>
-      <div class="why-status">
-        <div>
-          <h4>Live today</h4>
-          <ul>
-            <li>Rigel, a voiced AI solution consultant: one voice on the call</li>
-            <li>Live discovery and assessment of your business problem</li>
-            <li>A shared Salesforce screen he drives: clicks are free, a save needs your clear yes</li>
-            <li>A live sketch of the solution, and one sourced research fact</li>
-            <li>A one-page draft proposal with estimates after the call, approved by the founder before it is sent</li>
-          </ul>
-        </div>
-        <div>
-          <h4>Next, planned</h4>
-          <ul>
-            <li>On a demo booked from this page, the guest speaks to Rigel directly. Today the founder hosts that demo and speaks to Rigel while you watch and listen.</li>
-            <li>A full move into Salesforce, end to end, with minimal intervention. Today the move is team-led and AI-accelerated.</li>
-            <li>An invited demo, in testing: you say hello to Rigel yourself. The Join press asks for the microphone, and you can join without recording.</li>
-            <li>One Mind for Rigel, built and switched off on live calls: one mind with two thinking lanes (a fast reply and a deeper think-ahead), a growing, sourced knowledge base curated by a chief-of-staff agent, standard Salesforce narration while he clicks, verified click recipes, a learning loop after each call, a calm two-line board and a scorecard. <a href="/method/#one-mind">How One Mind works</a></li>
-            <li>Hosted client workspaces, by subscription.</li>
-          </ul>
-        </div>
-      </div>
-
-      <p class="why-cta"><a class="sh-btn sv-btn" href="/demo/">Book a live demo</a> <a class="why-link" href="/preview/?want=talk#apply">Talk to the founder</a></p>
-      <p class="why-fine">Built for large enterprise and institutional teams. Independent, and not affiliated with Salesforce, Inc.</p>
+      <p class="why-poc">SFDC24 is a founder-funded proof of concept. <a href="/about/#today">See what is live today, what is planned and how your data is handled.</a></p>
     </div>
   </section>
 
@@ -1800,8 +1770,8 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
   <section class="poster" id="capabilities" aria-labelledby="cap-title">
     <div class="poster-in">
       <div class="poster-head">
-        <p class="sh-kicker">What works today</p>
         <h2 id="cap-title">One voice, one shared screen, one plan</h2>
+        <p class="sv-lede">What works on a call today.</p>
       </div>
 
       <ol class="poster-grid">
@@ -1815,7 +1785,6 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
             <g fill="#0A66C2"><rect x="156" y="36" width="6" height="16" rx="3"/><rect x="166" y="28" width="6" height="32" rx="3"/><rect x="176" y="40" width="6" height="8" rx="3"/></g>
             <g fill="#0A66C2"><rect x="198" y="32" width="6" height="24" rx="3"/><rect x="208" y="22" width="6" height="44" rx="3"/><rect x="218" y="36" width="6" height="16" rx="3"/></g>
           </svg>
-          <p class="pp-num">01 &middot; Live call</p>
           <h3>You talk, Rigel answers</h3>
           <p>Rigel, a voiced AI solution consultant, runs discovery on your business problem and answers by voice.</p>
         </li>
@@ -1829,7 +1798,6 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
             <rect x="204" y="4" width="28" height="16" rx="8" fill="#191919"/>
             <text x="218" y="16" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="10" font-weight="700" fill="#fff">v2</text>
           </svg>
-          <p class="pp-num">02 &middot; Live sketch</p>
           <h3>The solution, sketched while you watch</h3>
           <p>Rigel sketches the solution on the shared screen. Ask for a change and the same sketch updates in place.</p>
         </li>
@@ -1841,7 +1809,6 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
             <circle cx="172" cy="18" r="10" fill="#0A66C2"/><path d="M167 18l3.5 3.5l6-7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             <rect x="182" y="16" width="52" height="56" rx="9" fill="#fff" stroke="#D6D3CC"/><path d="M208 28l12 7v14l-12 7l-12-7v-14z" fill="#0A66C2" opacity=".75"/><rect x="194" y="60" width="28" height="4" rx="2" fill="#D6D3CC"/>
           </svg>
-          <p class="pp-num">03 &middot; Shared Salesforce screen</p>
           <h3>Clicks are free, saves need your yes</h3>
           <p>Rigel drives a live Salesforce screen you can see. He clicks freely and saves only on your clear yes.</p>
         </li>
@@ -1856,7 +1823,6 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
             <rect x="10" y="66" width="220" height="16" rx="8" fill="#191919"/>
             <rect x="22" y="72" width="120" height="4" rx="2" fill="#fff" opacity=".8"/>
           </svg>
-          <p class="pp-num">04 &middot; The close</p>
           <h3>A next step and a one-page plan</h3>
           <p>Every call ends with a next step. A one-page draft proposal with estimates follows, approved by the founder before it is sent.</p>
         </li>
@@ -1865,15 +1831,6 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
       <div class="pp-focus">
         <p class="pp-focus-k">Salesforce focus</p>
         <p class="pp-focus-t">The shared screen is a Salesforce Developer Edition org of our own, where the team builds OmniStudio pieces: OmniScripts, FlexCards and Data Mappers. A demo does not use your records.</p>
-      </div>
-
-      <div class="pp-soon">
-        <span class="pp-soon-k">Planned</span>
-        <ul>
-          <li>A booked demo where the guest speaks</li>
-          <li>One Mind for Rigel: built, switched off, in testing</li>
-          <li>Hosted client workspaces</li>
-        </ul>
       </div>
     </div>
   </section>
@@ -1960,6 +1917,17 @@ footer nav{display:flex;gap:28px;flex-wrap:wrap}
         <li><span>Architecture</span> Architecture agent</li>
         <li><span>Gatekeeper</span> Jev</li>
       </ul>
+    </div>
+  </section>
+
+  <!-- Closing band (2026-12-27): the one way in, again, at the foot of the page.
+       Both controls lead to the request form on /preview/. -->
+  <section class="cl" id="request-access" aria-labelledby="cl-title">
+    <div class="cl-in">
+      <h2 id="cl-title">Start with the January preview</h2>
+      <p class="cl-lede">Apply for a guest pass and talk to Rigel yourself, or ask for a conversation with the founder.</p>
+      <p class="cl-actions"><a class="sh-btn" href="/preview/#apply">Request access</a> <a class="sh-link" href="/preview/?want=talk#apply">Talk to the founder</a></p>
+      <p class="why-fine">Built for large enterprise and institutional teams. Independent, and not affiliated with Salesforce, Inc.</p>
     </div>
   </section>
 

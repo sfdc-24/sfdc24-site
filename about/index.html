@@ -23,6 +23,14 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/assets/chrome.css">
 <link rel="stylesheet" href="/assets/site.css">
+<style>
+  /* Where we are today (moved from the homepage, 2026-12-27): ordinary text on
+     the page's own background, with the same column as the rest of About. */
+  /* The header is sticky, and on a phone it is two rows tall. */
+  #today{scroll-margin-top:72px}
+  @media (max-width:720px){#today{scroll-margin-top:128px}}
+  #today h3{font:600 17px/1.3 var(--sans);margin:20px 0 6px;color:var(--ink)}
+</style>
 <script src="/assets/members.js"></script>
 </head>
 <body class="sitefoot" data-chrome-section="About">
@@ -50,6 +58,31 @@
   <li><b>Jev</b> &mdash; the gatekeeper: scores and ranks competing versions. The builder model does not judge its own work.</li>
   <li><b>The owner</b> &mdash; release rules are set by a person; client-facing work needs the owner&rsquo;s yes.</li>
 </ul>
+<section id="today" aria-labelledby="today-title">
+<h2 id="today-title">Where we are today</h2>
+<p><b>Today.</b> This is a founder-funded proof of concept. Model calls go to model providers&#39; APIs. Some coordination and some build agents still run on the founder&#39;s laptop.</p>
+<p data-keep-names="1"><b>Target.</b> VM to VM inside our Google Cloud, models through Vertex AI, with one isolated container per call before any customer-org work.</p>
+<h3 id="your-data">Your data</h3>
+<p><b>Today.</b> Demos run in a Salesforce Developer Edition org of our own, on a dedicated cloud VM in our Google Cloud project; your records are not used in a demo. The conversation and what is on the shared screen are sent to model providers&#39; APIs to produce Rigel&#39;s replies.</p>
+<p>Demo calls may be recorded. Your host will ask for your permission before the call begins. If you decline, the call will not be recorded.</p>
+<p data-keep-names="1"><b>Target.</b> Model calls stay inside our cloud, VM to VM, through Vertex AI, with one isolated container per call before any customer-org work.</p>
+<h3 id="live-today">Live today</h3>
+<ul aria-labelledby="live-today">
+  <li>Rigel, a voiced AI solution consultant: one voice on the call</li>
+  <li>Live discovery and assessment of your business problem</li>
+  <li>A shared Salesforce screen he drives: clicks are free, a save needs your clear yes</li>
+  <li>A live sketch of the solution, and one sourced research fact</li>
+  <li>A one-page draft proposal with estimates after the call, approved by the founder before it is sent</li>
+</ul>
+<h3 id="next-planned">Next, planned</h3>
+<ul aria-labelledby="next-planned">
+  <li>On a demo booked from this page, the guest speaks to Rigel directly. Today the founder hosts that demo and speaks to Rigel while you watch and listen.</li>
+  <li>A full move into Salesforce, end to end, with minimal intervention. Today the move is team-led and AI-accelerated.</li>
+  <li>An invited demo, in testing: you say hello to Rigel yourself. The Join press asks for the microphone, and you can join without recording.</li>
+  <li>One Mind for Rigel, built and switched off on live calls: one mind with two thinking lanes (a fast reply and a deeper think-ahead), a growing, sourced knowledge base curated by a chief-of-staff agent, standard Salesforce narration while he clicks, verified click recipes, a learning loop after each call, a calm two-line board and a scorecard. <a href="/method/#one-mind">How One Mind works</a></li>
+  <li>Hosted client workspaces, by subscription.</li>
+</ul>
+</section>
 <p class="about-next"><a href="/demo/">See Rigel live</a> &middot; <a href="/agents/">Meet the team</a> &middot; <a href="/method/">What was built, and what it means for your Salesforce work</a></p>
 </main>
 <footer class="chrome-foot">
