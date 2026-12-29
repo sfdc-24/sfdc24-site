@@ -427,8 +427,9 @@ test('a link can ask for one choice on the form, and that choice is what the des
 // browser has no H.264, so the file is checked as bytes: an MP4 whose index comes before its
 // media (it starts playing without the whole download) and small enough for a phone.
 test('the preview video is a streamable MP4 the pages can show, with its words in text', async ({ page }) => {
-  // Two films: the booking film on /preview/, and the One Mind film on the home page (owner, 2026-12-28).
-  for (const name of ['rigel-preview.mp4', 'one-mind.mp4']) {
+  // One film on both pages: the One Mind film (owner, 2026-12-28: it replaced the booking film on /preview/ too).
+  expect(fs.existsSync(path.join(root, 'assets/preview/rigel-preview.mp4'))).toBe(false);
+  for (const name of ['one-mind.mp4']) {
     const bytes = fs.readFileSync(path.join(root, 'assets/preview', name));
     expect(bytes.length, name).toBeGreaterThan(1_000_000);
     expect(bytes.length, name).toBeLessThan(25_000_000);
@@ -445,7 +446,7 @@ test('the preview video is a streamable MP4 the pages can show, with its words i
   }
 
   for (const [page_, src, poster] of [
-    ['/preview/', '../assets/preview/rigel-preview.mp4', '../assets/preview/video-poster.jpg'],
+    ['/preview/', '../assets/preview/one-mind.mp4', '../assets/preview/one-mind-poster.jpg'],
     ['/', '/assets/preview/one-mind.mp4', '/assets/preview/one-mind-poster.jpg'],
   ]) {
     const html = fs.readFileSync(path.join(root, '.' + page_, 'index.html'), 'utf8');
@@ -471,8 +472,8 @@ test('the preview video is a streamable MP4 the pages can show, with its words i
   expect(poster).toEqual([1920, 1080]);
   const words = page.locator('.pv-transcript');
   await words.locator('summary').click();
-  await expect(words).toContainText('This is Rigel, an AI consultant you talk to');
-  await expect(words).toContainText('All sessions are recorded for research.');
+  await expect(words).toContainText('When you talk to Rigel, you hear one voice.');
+  await expect(words).toContainText('That is how Rigel is built.');
   await noViolations(page);
 
   // The home page: the One Mind film, its poster a full frame, its words in text.
